@@ -2597,7 +2597,11 @@ export default function Admin() {
                             <p className="text-xs leading-relaxed">{req.message}</p>
                             <button
                               type="button"
-                              onClick={() => setOpenChatTicketId(openChatTicketId === req.id ? null : req.id)}
+                              onClick={() => {
+                                const nextId = openChatTicketId === req.id ? null : req.id;
+                                setOpenChatTicketId(nextId);
+                                if (nextId) loadAdminTicketMessages(nextId);
+                              }}
                               className="mt-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                             >
                               {openChatTicketId === req.id ? 'Hide Chat Thread' : 'View Chat Thread'}
@@ -2727,7 +2731,11 @@ export default function Admin() {
 
                       <button
                         type="button"
-                        onClick={() => setOpenChatTicketId(openChatTicketId === req.id ? null : req.id)}
+                        onClick={() => {
+                          const nextId = openChatTicketId === req.id ? null : req.id;
+                          setOpenChatTicketId(nextId);
+                          if (nextId) loadAdminTicketMessages(nextId);
+                        }}
                         className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                       >
                         {openChatTicketId === req.id ? 'Hide Chat Thread' : 'View Chat Thread'}
