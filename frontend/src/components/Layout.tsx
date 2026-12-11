@@ -266,8 +266,6 @@ export default function Layout({ children }: LayoutProps) {
                   {isNotificationsEnabled ? (
                     <span className="relative flex items-center justify-center">
                       <BellRing className="w-4 h-4 xl:w-4.5 xl:h-4.5 text-rose-500 animate-bell-swing" />
-                      <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                      <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-zinc-900" />
                     </span>
                   ) : (
                     <Bell className="w-4 h-4 xl:w-4 xl:h-4 group-hover:scale-110 transition-transform" />
