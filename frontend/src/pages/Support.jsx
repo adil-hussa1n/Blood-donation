@@ -411,6 +411,7 @@ export default function Support() {
 
                     {isExpanded && (
                       <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-2 border-t border-slate-200/50 dark:border-zinc-800/70 space-y-2.5 animate-fade-in">
+                        <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
                         {/* Initial Ticket Message */}
                         <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs sm:text-sm text-slate-800 dark:text-zinc-100">
                           <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 block mb-0.5">
@@ -446,6 +447,7 @@ export default function Support() {
                             <p className="leading-relaxed">{m.message}</p>
                           </div>
                         ))}
+                        </div>
 
                         {/* User Follow-up Chat Input */}
                         <div className="flex items-center gap-2 pt-1">
