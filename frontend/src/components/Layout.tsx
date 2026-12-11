@@ -589,9 +589,12 @@ export default function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
-      {/* Account Reactivated / Support Reply Attention Banner */}
+      {/* Account Reactivated / Support Reply Attention Banner (Fixed at bottom of screen) */}
       {hasUnreadSupportReply && location.pathname !== '/support' && (
-        <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white py-2 px-4 text-xs font-bold flex items-center justify-center gap-3 shadow-md animate-fade-in">
+        <div
+          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[95] w-[calc(100%-1.5rem)] max-w-xl rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white py-2.5 px-4 text-xs font-bold flex items-center justify-between gap-3 shadow-2xl shadow-emerald-950/40 border border-emerald-400/30 animate-fade-in"
+          style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+        >
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-white animate-ping" />
             {language === 'bn'
