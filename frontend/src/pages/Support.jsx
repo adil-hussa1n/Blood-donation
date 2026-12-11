@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { HelpCircle, MessageSquare, AlertTriangle, CheckCircle2, User, Phone, Clipboard, Send, X } from 'lucide-react';
+import { HelpCircle, MessageSquare, AlertTriangle, CheckCircle2, User, Phone, Clipboard, Send, X, ChevronDown, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { dbService } from '../services/db';
 
@@ -44,9 +44,21 @@ export default function Support() {
     if (currentDonor?.phone) {
       setPhone((prev) => prev || currentDonor.phone);
       setName((prev) => prev || currentDonor.name || '');
-      loadMyTickets(currentDonor.phone, true);
+      loadMyTickets(currentDonor.phone, false);
     }
+    return () => setExpandedTicketId(null);
   }, [currentDonor?.phone]);
+
+  const handleDeleteTicket = async (e, ticketId) => {
+    e.stopPropagation();
+    const confirmMsg = language === 'bn' ? 'আপনি কি এই সাপোর্ট মেসেজটি মুছে ফেলতে চান?' : 'Delete this support message?';
+    if (!window.confirm(confirmMsg)) return;
+    const res = await dbService.deleteSupportRequest(ticketId);
+    if (res.success) {
+      setMyTickets((prev) => prev.filter((t) => t.id !== ticketId));
+      if (expandedTicketId === ticketId) setExpandedTicketId(null);
+    }
+  };
 
   // Instant polling for tickets & active chat thread every 5 seconds
   useEffect(() => {
@@ -361,13 +373,25 @@ export default function Support() {
                           {ticket.message}
                         </span>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
-                        ticket.admin_reply
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
-                      }`}>
-                        {ticket.admin_reply ? (language === 'bn' ? 'উত্তর দেওয়া হয়েছে' : 'Replied') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                          ticket.admin_reply
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
+                        }`}>
+                          {ticket.admin_reply ? (language === 'bn' ? 'উত্তর দেওয়া হয়েছে' : 'Replied') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}
+                        </span>
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          onClick={(e) => handleDeleteTicket(e, ticket.id)}
+                          title={language === 'bn' ? 'মুছে ফেলুন' : 'Delete'}
+                          className="p-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </span>
+                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                      </div>
                     </button>
 
                     {isExpanded && (

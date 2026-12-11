@@ -577,6 +577,16 @@ export const dbService = {
     return { success: !res.error, error: res.error };
   },
 
+  async deleteSupportRequest(id: string): Promise<{ success: boolean; error: any }> {
+    if (isDemoMode) {
+      const requests = JSON.parse(localStore.getItem('bb_support_requests') || '[]');
+      localStore.setItem('bb_support_requests', JSON.stringify(requests.filter((r: any) => r.id !== id)));
+      return { success: true, error: null };
+    }
+    const res = await apiRequest(`/support/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    return { success: !res.error, error: res.error };
+  },
+
   // ==========================================
   // DELETED USERS & DELETED EMERGENCIES AUDITING
   // ==========================================

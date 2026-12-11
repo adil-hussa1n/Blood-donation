@@ -124,3 +124,14 @@ export async function editTicketMessage(req: Request, res: Response): Promise<vo
     res.status(500).json({ success: false, error: { message: error.message } });
   }
 }
+
+export async function deleteSupportRequest(req: Request, res: Response): Promise<void> {
+  const { id } = req.params;
+  try {
+    await pool.query('DELETE FROM support_messages WHERE ticket_id = ?', [id]);
+    await pool.query('DELETE FROM support_requests WHERE id = ?', [id]);
+    res.json({ success: true, error: null });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: { message: error.message } });
+  }
+}

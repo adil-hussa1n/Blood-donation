@@ -589,36 +589,6 @@ export default function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
-      {/* Account Reactivated / Support Reply Attention Banner (Fixed at bottom of screen) */}
-      {hasUnreadSupportReply && location.pathname !== '/support' && (
-        <div
-          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-[95] w-[calc(100%-1.5rem)] max-w-xl rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white py-2.5 px-4 text-xs font-bold flex items-center justify-between gap-3 shadow-2xl shadow-emerald-950/40 border border-emerald-400/30 animate-fade-in"
-          style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
-        >
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-            {language === 'bn'
-              ? 'অ্যাডমিন আপনার সাপোর্ট মেসেজের উত্তর দিয়েছেন!'
-              : 'Admin replied to your support message!'}
-          </span>
-          <Link
-            to="/support"
-            onClick={clearUnreadSupportReply}
-            className="px-2.5 py-0.5 rounded-lg bg-white text-emerald-700 font-extrabold hover:bg-emerald-50 transition-colors shrink-0"
-          >
-            {language === 'bn' ? 'উত্তর দেখুন →' : 'View Reply →'}
-          </Link>
-          <button
-            type="button"
-            onClick={clearUnreadSupportReply}
-            aria-label="Dismiss notification"
-            className="p-1 rounded-md hover:bg-white/20 transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
       <DonorWarningAlertModal />
       {accountStatusAlert && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md animate-fade-in">
