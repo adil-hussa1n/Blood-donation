@@ -676,7 +676,11 @@ export default function Emergency() {
                     <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
                   )}
                 </span>
-                <span className={`text-slate-400 text-xs transition-transform duration-200 ${filterOpen ? 'rotate-180' : ''}`}>▼</span>
+                <span className={`w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300 transition-transform duration-200 ${filterOpen ? 'rotate-180' : ''}`}>
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </span>
               </button>
             </div>
           </div>
