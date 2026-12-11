@@ -1911,7 +1911,7 @@ export default function Register() {
                         />
                       </div>
 
-                      <div className="space-y-1.5 relative z-40">
+                      <div className="space-y-1.5 relative z-50">
                         <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-blue-500" />
                           <span>{t('areaLabel')}</span>
@@ -1981,7 +1981,7 @@ export default function Register() {
                         ];
                         const currentRole = occupationOptions.find((o) => o.value === (editOccupation || 'other')) || occupationOptions[0];
                         return (
-                          <div className="space-y-1.5 sm:col-span-2 xl:col-span-1 2xl:col-span-2 relative z-30">
+                          <div className="space-y-1.5 sm:col-span-2 xl:col-span-1 2xl:col-span-2 relative z-40">
                             <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                               <GraduationCap className="w-3.5 h-3.5 text-indigo-500" />
                               <span>{t('occupationLabel')}</span>
