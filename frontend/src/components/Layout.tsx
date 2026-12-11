@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { Sun, Moon, Menu, X, Heart, UserPlus, Flame, Shield, Database, Languages, ExternalLink, LucideIcon, ChevronRight, LogOut, User, Bell, BellOff, BellRing, Wrench, AlertOctagon, RotateCw } from 'lucide-react';
+import { Sun, Moon, Menu, X, Heart, UserPlus, Flame, Shield, Database, Languages, ExternalLink, LucideIcon, ChevronRight, LogOut, User, Bell, BellOff, BellRing, Wrench, AlertOctagon, RotateCw, Share2 } from 'lucide-react';
+import ShareStoriesModal from './ShareStoriesModal';
 import { useApp, isDefaultLetterAvatar } from '../context/AppContext';
 import DonorWarningAlertModal from './DonorWarningAlertModal';
 import InAppBrowserModal from './InAppBrowserModal';
@@ -55,6 +56,7 @@ export default function Layout({ children }: LayoutProps) {
   const browserInfo = React.useMemo(() => detectInAppBrowser(), []);
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const headerRef = React.useRef<HTMLElement | null>(null);
 
@@ -276,6 +278,16 @@ export default function Layout({ children }: LayoutProps) {
                   )}
                 </button>
               )}
+
+              {/* Share to Stories Button */}
+              <button
+                onClick={() => setShowShareModal(true)}
+                className="w-9 h-9 sm:w-10 sm:h-10 lg:w-9 lg:h-9 xl:w-9.5 xl:h-9.5 rounded-xl flex items-center justify-center text-slate-500 hover:text-rose-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-rose-400 dark:hover:bg-zinc-900 transition-all duration-200 border border-slate-200/50 dark:border-zinc-800/50 shadow-xs cursor-pointer group active:scale-95 shrink-0"
+                aria-label="Share to Stories"
+                title={language === 'bn' ? 'স্টোরিতে শেয়ার করুন' : 'Share to Stories'}
+              >
+                <Share2 className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-4 lg:h-4 group-hover:scale-110 transition-transform" />
+              </button>
 
               {/* Theme Toggle (Dark Mode / Light Mode Switch) */}
               <button
@@ -620,6 +632,7 @@ export default function Layout({ children }: LayoutProps) {
       )}
 
       <DonorWarningAlertModal />
+      <ShareStoriesModal isOpen={showShareModal} onClose={() => setShowShareModal(false)} />
       {accountStatusAlert && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md animate-fade-in">
           <div className="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl overflow-hidden animate-scale-up">
