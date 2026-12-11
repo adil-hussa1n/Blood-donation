@@ -1918,12 +1918,6 @@ export const AppProvider = ({ children }) => {
             localStorage.setItem('bb_last_support_reply_at', latestReply.replied_at);
             localStorage.setItem('bb_unread_support_reply', 'true');
             setHasUnreadSupportReply(true);
-            showToast(
-              language === 'bn'
-                ? 'অ্যাডমিন আপনার সাপোর্ট মেসেজের উত্তর দিয়েছেন!'
-                : 'Admin replied to your support message!',
-              'success'
-            );
             // Fire native mobile/browser notification if permission granted
             if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
               try {
