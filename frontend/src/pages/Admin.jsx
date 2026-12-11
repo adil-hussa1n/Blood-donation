@@ -22,6 +22,7 @@ export default function Admin() {
     unblockDonorByPhone,
     getBlockedPhones,
     getSupportRequests,
+    replySupportRequest,
     getDeletedDonors,
     getDeletedEmergencies,
     getDonorCardConfig,
@@ -171,7 +172,7 @@ export default function Admin() {
     if (!text) return;
     setReplyingId(reqId);
     try {
-      const res = await dbService.replySupportRequest(reqId, text, 'Admin');
+      const res = await replySupportRequest(reqId, text);
       if (res.success) {
         setReplyInputs((prev) => ({ ...prev, [reqId]: '' }));
         setSupportRequests((prev) =>
