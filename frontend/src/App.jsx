@@ -117,7 +117,7 @@ const Home = lazyWithRetry(() => import('./pages/Home.tsx'));
 const Register = lazyWithRetry(() => import('./pages/Register'));
 const Emergency = lazyWithRetry(() => import('./pages/Emergency'));
 const Admin = lazyWithRetry(() => import('./pages/Admin'));
-const Support = lazyWithRetry(() => import('./pages/Support'));
+import Support from './pages/Support';
 const Legal = lazyWithRetry(() => import('./pages/Legal'));
 
 // Lightweight loading fallback for lazy-loaded routes
