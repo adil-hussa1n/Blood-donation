@@ -412,41 +412,93 @@ export default function Support() {
 
                     {isExpanded && (
                       <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-2 border-t border-slate-200/50 dark:border-zinc-800/70 space-y-2.5 animate-fade-in">
-                        <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
-                          {/* Initial Ticket Message */}
-                          <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs sm:text-sm text-slate-800 dark:text-zinc-100">
-                            <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 block mb-0.5">
-                              {language === 'bn' ? 'আপনার মেসেজ:' : 'You:'}
-                            </span>
-                            <p className="leading-relaxed">{ticket.message}</p>
+                        <div className="max-h-72 overflow-y-auto pr-1 space-y-2.5 py-1">
+                          {/* Initial Ticket Message (Right side - User) */}
+                          <div className="flex justify-end items-end gap-2">
+                            <div className="max-w-[78%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-blue-600 text-white text-xs sm:text-sm shadow-xs">
+                              <div className="flex items-center justify-between gap-3 text-[10px] font-bold text-blue-100 mb-0.5">
+                                <span>{currentDonor?.name || ticket.name || (language === 'bn' ? 'আপনি' : 'You')}</span>
+                                {ticket.created_at && (
+                                  <span className="opacity-80">{new Date(ticket.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                )}
+                              </div>
+                              <p className="leading-relaxed">{ticket.message}</p>
+                            </div>
+                            {currentDonor?.avatar_url ? (
+                              <img
+                                src={currentDonor.avatar_url}
+                                alt={currentDonor.name || 'User'}
+                                referrerPolicy="no-referrer"
+                                className="w-7 h-7 rounded-full object-cover border border-blue-500/30 shrink-0"
+                              />
+                            ) : (
+                              <div className="w-7 h-7 rounded-full bg-blue-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                                {(currentDonor?.name || ticket.name || 'U').charAt(0).toUpperCase()}
+                              </div>
+                            )}
                           </div>
 
-                          {/* Legacy single admin_reply if no thread messages yet */}
+                          {/* Legacy single admin_reply if no thread messages yet (Left side - Darun Tech) */}
                           {thread.length === 0 && ticket.admin_reply && (
-                            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300">
-                              <span className="text-[10px] font-bold block mb-0.5">
-                                {language === 'bn' ? 'অ্যাডমিন:' : 'Admin:'}
-                              </span>
-                              <p className="leading-relaxed">{ticket.admin_reply}</p>
+                            <div className="flex justify-start items-end gap-2">
+                              <img
+                                src="/daruntech-icon.png"
+                                alt="Darun Tech"
+                                className="w-7 h-7 rounded-full object-contain bg-white p-0.5 border border-emerald-500/30 shrink-0"
+                              />
+                              <div className="max-w-[78%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/40 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 shadow-xs">
+                                <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 block mb-0.5">
+                                  Darun Tech
+                                </span>
+                                <p className="leading-relaxed">{ticket.admin_reply}</p>
+                              </div>
                             </div>
                           )}
 
-                          {/* Multi-turn Chat Thread */}
-                          {thread.map((m) => (
-                            <div
-                              key={m.id}
-                              className={`p-2.5 rounded-xl text-xs sm:text-sm border ${m.sender_role === 'admin'
-                                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
-                                  : 'bg-blue-500/10 border-blue-500/20 text-slate-800 dark:text-zinc-100'
-                                }`}
-                            >
-                              <div className="flex items-center justify-between gap-2 text-[10px] font-bold mb-0.5 opacity-80">
-                                <span>{m.sender_role === 'admin' ? (language === 'bn' ? 'অ্যাডমিন' : 'Admin') : (language === 'bn' ? 'আপনি' : 'You')}</span>
-                                <span>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          {/* Multi-turn Chat Thread (WhatsApp style) */}
+                          {thread.map((m) => {
+                            if (m.sender_role === 'admin') {
+                              return (
+                                <div key={m.id} className="flex justify-start items-end gap-2">
+                                  <img
+                                    src="/daruntech-icon.png"
+                                    alt="Darun Tech"
+                                    className="w-7 h-7 rounded-full object-contain bg-white p-0.5 border border-emerald-500/30 shrink-0"
+                                  />
+                                  <div className="max-w-[78%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-800/40 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200 shadow-xs">
+                                    <div className="flex items-center justify-between gap-3 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 mb-0.5">
+                                      <span>Darun Tech</span>
+                                      <span className="opacity-75">{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                    </div>
+                                    <p className="leading-relaxed">{m.message}</p>
+                                  </div>
+                                </div>
+                              );
+                            }
+                            return (
+                              <div key={m.id} className="flex justify-end items-end gap-2">
+                                <div className="max-w-[78%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-blue-600 text-white text-xs sm:text-sm shadow-xs">
+                                  <div className="flex items-center justify-between gap-3 text-[10px] font-bold text-blue-100 mb-0.5">
+                                    <span>{currentDonor?.name || ticket.name || m.sender_name || (language === 'bn' ? 'আপনি' : 'You')}</span>
+                                    <span className="opacity-80">{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                  </div>
+                                  <p className="leading-relaxed">{m.message}</p>
+                                </div>
+                                {currentDonor?.avatar_url ? (
+                                  <img
+                                    src={currentDonor.avatar_url}
+                                    alt={currentDonor.name || 'User'}
+                                    referrerPolicy="no-referrer"
+                                    className="w-7 h-7 rounded-full object-cover border border-blue-500/30 shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-7 h-7 rounded-full bg-blue-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                                    {(currentDonor?.name || ticket.name || 'U').charAt(0).toUpperCase()}
+                                  </div>
+                                )}
                               </div>
-                              <p className="leading-relaxed">{m.message}</p>
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
 
                         {/* User Follow-up Chat Input */}
