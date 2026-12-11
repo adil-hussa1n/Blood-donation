@@ -210,13 +210,17 @@ export async function initDatabase() {
       ) ENGINE=InnoDB;
     `);
 
-    // Ensure reply columns exist on existing support_requests tables
-    try {
-      await dbConn.query(`ALTER TABLE support_requests ADD COLUMN IF NOT EXISTS admin_reply TEXT NULL`);
-      await dbConn.query(`ALTER TABLE support_requests ADD COLUMN IF NOT EXISTS replied_at DATETIME NULL`);
-      await dbConn.query(`ALTER TABLE support_requests ADD COLUMN IF NOT EXISTS replied_by VARCHAR(150) NULL`);
-    } catch {
-      // Ignore if columns already exist
+    // Ensure reply columns exist on existing support_requests tables (MySQL 8 compatible)
+    for (const colSql of [
+      `ALTER TABLE support_requests ADD COLUMN admin_reply TEXT NULL`,
+      `ALTER TABLE support_requests ADD COLUMN replied_at DATETIME NULL`,
+      `ALTER TABLE support_requests ADD COLUMN replied_by VARCHAR(150) NULL`,
+    ]) {
+      try {
+        await dbConn.query(colSql);
+      } catch {
+        // Ignore if column already exists (ER_DUP_FIELDNAME)
+      }
     }
 
     // 7. Rate Limit Logs
