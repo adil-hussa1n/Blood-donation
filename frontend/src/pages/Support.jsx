@@ -19,6 +19,7 @@ export default function Support() {
   const [ticketMessages, setTicketMessages] = useState({});
   const [chatInput, setChatInput] = useState('');
   const [sendingChat, setSendingChat] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
 
   const loadTicketMessages = async (ticketId) => {
     if (!ticketId) return;
@@ -49,10 +50,15 @@ export default function Support() {
     return () => setExpandedTicketId(null);
   }, [currentDonor?.phone]);
 
-  const handleDeleteTicket = async (e, ticketId) => {
+  const handleDeleteTicket = (e, ticketId) => {
     e.stopPropagation();
-    const confirmMsg = language === 'bn' ? 'আপনি কি এই সাপোর্ট মেসেজটি মুছে ফেলতে চান?' : 'Delete this support message?';
-    if (!window.confirm(confirmMsg)) return;
+    setDeleteConfirmId(ticketId);
+  };
+
+  const confirmDeleteTicket = async () => {
+    if (!deleteConfirmId) return;
+    const ticketId = deleteConfirmId;
+    setDeleteConfirmId(null);
     const res = await dbService.deleteSupportRequest(ticketId);
     if (res.success) {
       setMyTickets((prev) => prev.filter((t) => t.id !== ticketId));
@@ -489,6 +495,52 @@ export default function Support() {
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Custom Delete Confirmation Modal */}
+      {deleteConfirmId && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in"
+          onClick={() => setDeleteConfirmId(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-2xl p-6 space-y-5 animate-scale-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-red-500/10 dark:bg-red-500/15 border border-red-500/20 flex items-center justify-center text-red-600 dark:text-red-400">
+                <Trash2 className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  {language === 'bn' ? 'মেসেজ মুছে ফেলুন' : 'Delete Support Message'}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed">
+                  {language === 'bn'
+                    ? 'আপনি কি নিশ্চিত যে আপনি এই সাপোর্ট মেসেজটি মুছে ফেলতে চান?'
+                    : 'Are you sure you want to delete this support message?'}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmId(null)}
+                className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                {language === 'bn' ? 'বাতিল করুন' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={confirmDeleteTicket}
+                className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-red-500/20 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                {language === 'bn' ? 'মুছে ফেলুন' : 'Delete'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
