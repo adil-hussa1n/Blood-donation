@@ -223,6 +223,19 @@ export async function initDatabase() {
       }
     }
 
+    // 6b. Support Chat Messages (Multi-turn thread per ticket)
+    await dbConn.query(`
+      CREATE TABLE IF NOT EXISTS support_messages (
+        id VARCHAR(36) PRIMARY KEY,
+        ticket_id VARCHAR(36) NOT NULL,
+        sender_role ENUM('user', 'admin') NOT NULL,
+        sender_name VARCHAR(150) NOT NULL,
+        message TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_support_msg_ticket (ticket_id, created_at)
+      ) ENGINE=InnoDB;
+    `);
+
     // 7. Rate Limit Logs
     await dbConn.query(`
       CREATE TABLE IF NOT EXISTS rate_limit_logs (

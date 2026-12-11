@@ -15,16 +15,27 @@ export default function Support() {
   const [myTickets, setMyTickets] = useState([]);
   const [ticketsLoading, setTicketsLoading] = useState(false);
   const [expandedTicketId, setExpandedTicketId] = useState(null);
+  const [ticketPage, setTicketPage] = useState(1);
+  const [ticketMessages, setTicketMessages] = useState({});
+  const [chatInput, setChatInput] = useState('');
+  const [sendingChat, setSendingChat] = useState(false);
 
-  const loadMyTickets = async (targetPhone) => {
+  const loadTicketMessages = async (ticketId) => {
+    if (!ticketId) return;
+    const res = await dbService.getTicketMessages(ticketId);
+    setTicketMessages((prev) => ({ ...prev, [ticketId]: res.data || [] }));
+  };
+
+  const loadMyTickets = async (targetPhone, autoExpandFirst = false) => {
     const cleanPhone = (targetPhone || '').trim();
     if (!cleanPhone) return;
     setTicketsLoading(true);
     const res = await dbService.getMySupportRequests(cleanPhone);
     const list = res.data || [];
     setMyTickets(list);
-    if (list.length > 0) {
+    if (autoExpandFirst && list.length > 0) {
       setExpandedTicketId(list[0].id);
+      loadTicketMessages(list[0].id);
     }
     setTicketsLoading(false);
   };
@@ -33,9 +44,34 @@ export default function Support() {
     if (currentDonor?.phone) {
       setPhone((prev) => prev || currentDonor.phone);
       setName((prev) => prev || currentDonor.name || '');
-      loadMyTickets(currentDonor.phone);
+      loadMyTickets(currentDonor.phone, true);
     }
   }, [currentDonor?.phone]);
+
+  // Instant polling for tickets & active chat thread every 5 seconds
+  useEffect(() => {
+    const targetPhone = currentDonor?.phone || phone;
+    if (!targetPhone) return;
+    const interval = setInterval(() => {
+      loadMyTickets(targetPhone, false);
+      if (expandedTicketId) {
+        loadTicketMessages(expandedTicketId);
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [currentDonor?.phone, phone, expandedTicketId]);
+
+  const handleSendChat = async (ticketId) => {
+    const text = chatInput.trim();
+    if (!text) return;
+    setSendingChat(true);
+    const res = await dbService.sendUserTicketMessage(ticketId, text, currentDonor?.name || name || 'User');
+    setSendingChat(false);
+    if (res.success) {
+      setChatInput('');
+      loadTicketMessages(ticketId);
+    }
+  };
 
   const [formLoading, setFormLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -299,13 +335,18 @@ export default function Support() {
             </p>
           ) : (
             <div className="space-y-2.5">
-              {myTickets.map((ticket) => {
+              {myTickets.slice((ticketPage - 1) * 5, ticketPage * 5).map((ticket) => {
                 const isExpanded = expandedTicketId === ticket.id;
+                const thread = ticketMessages[ticket.id] || [];
                 return (
                   <div key={ticket.id} className="rounded-2xl bg-slate-50/80 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 overflow-hidden transition-all">
                     <button
                       type="button"
-                      onClick={() => setExpandedTicketId(isExpanded ? null : ticket.id)}
+                      onClick={() => {
+                        const nextId = isExpanded ? null : ticket.id;
+                        setExpandedTicketId(nextId);
+                        if (nextId) loadTicketMessages(nextId);
+                      }}
                       className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-100/60 dark:hover:bg-zinc-800/40 transition-colors"
                     >
                       <div className="flex items-center gap-2 min-w-0">
@@ -330,26 +371,98 @@ export default function Support() {
                     </button>
 
                     {isExpanded && (
-                      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1 border-t border-slate-200/50 dark:border-zinc-800/70 space-y-2.5 animate-fade-in">
-                        <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-200 leading-relaxed">
-                          {ticket.message}
-                        </p>
-                        {ticket.admin_reply && (
-                          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 space-y-1">
-                            <div className="font-bold flex flex-wrap items-center justify-between gap-1 text-[11px]">
-                              <span>{language === 'bn' ? 'অ্যাডমিনের উত্তর:' : 'Admin Reply:'}</span>
-                              {ticket.replied_at && (
-                                <span className="opacity-75 font-normal text-[10px]">{new Date(ticket.replied_at).toLocaleString()}</span>
-                              )}
-                            </div>
+                      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-2 border-t border-slate-200/50 dark:border-zinc-800/70 space-y-2.5 animate-fade-in">
+                        {/* Initial Ticket Message */}
+                        <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs sm:text-sm text-slate-800 dark:text-zinc-100">
+                          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 block mb-0.5">
+                            {language === 'bn' ? 'আপনার মেসেজ:' : 'You:'}
+                          </span>
+                          <p className="leading-relaxed">{ticket.message}</p>
+                        </div>
+
+                        {/* Legacy single admin_reply if no thread messages yet */}
+                        {thread.length === 0 && ticket.admin_reply && (
+                          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300">
+                            <span className="text-[10px] font-bold block mb-0.5">
+                              {language === 'bn' ? 'অ্যাডমিন:' : 'Admin:'}
+                            </span>
                             <p className="leading-relaxed">{ticket.admin_reply}</p>
                           </div>
                         )}
+
+                        {/* Multi-turn Chat Thread */}
+                        {thread.map((m) => (
+                          <div
+                            key={m.id}
+                            className={`p-2.5 rounded-xl text-xs sm:text-sm border ${
+                              m.sender_role === 'admin'
+                                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                                : 'bg-blue-500/10 border-blue-500/20 text-slate-800 dark:text-zinc-100'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 text-[10px] font-bold mb-0.5 opacity-80">
+                              <span>{m.sender_role === 'admin' ? (language === 'bn' ? 'অ্যাডমিন' : 'Admin') : (language === 'bn' ? 'আপনি' : 'You')}</span>
+                              <span>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                            <p className="leading-relaxed">{m.message}</p>
+                          </div>
+                        ))}
+
+                        {/* User Follow-up Chat Input */}
+                        <div className="flex items-center gap-2 pt-1">
+                          <input
+                            type="text"
+                            value={chatInput}
+                            onChange={(e) => setChatInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                handleSendChat(ticket.id);
+                              }
+                            }}
+                            placeholder={language === 'bn' ? 'আরও কিছু লিখুন...' : 'Write a follow-up message...'}
+                            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none focus:border-blue-500"
+                          />
+                          <button
+                            type="button"
+                            disabled={sendingChat || !chatInput.trim()}
+                            onClick={() => handleSendChat(ticket.id)}
+                            className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold cursor-pointer shrink-0 flex items-center gap-1"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            <span>{sendingChat ? '...' : (language === 'bn' ? 'পাঠান' : 'Send')}</span>
+                          </button>
+                        </div>
                       </div>
                     )}
                   </div>
                 );
               })}
+
+              {/* Pagination (Max 5 per page) */}
+              {myTickets.length > 5 && (
+                <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 dark:border-zinc-800/60 text-xs">
+                  <button
+                    type="button"
+                    disabled={ticketPage === 1}
+                    onClick={() => setTicketPage((p) => Math.max(1, p - 1))}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-bold disabled:opacity-40 cursor-pointer"
+                  >
+                    {language === 'bn' ? 'পূর্ববর্তী' : 'Previous'}
+                  </button>
+                  <span className="text-slate-500 dark:text-zinc-400 font-bold">
+                    {ticketPage} / {Math.ceil(myTickets.length / 5)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={ticketPage >= Math.ceil(myTickets.length / 5)}
+                    onClick={() => setTicketPage((p) => Math.min(Math.ceil(myTickets.length / 5), p + 1))}
+                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-bold disabled:opacity-40 cursor-pointer"
+                  >
+                    {language === 'bn' ? 'পরবর্তী' : 'Next'}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>

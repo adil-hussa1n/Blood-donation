@@ -58,11 +58,49 @@ export async function replySupportRequest(req: Request, res: Response): Promise<
   }
 
   try {
+    const msgId = crypto.randomUUID();
     await pool.query(
       `UPDATE support_requests SET admin_reply = ?, replied_at = NOW(), replied_by = ? WHERE id = ?`,
       [String(reply).trim(), replied_by || 'Admin', id]
     );
+    await pool.query(
+      `INSERT INTO support_messages (id, ticket_id, sender_role, sender_name, message) VALUES (?, ?, 'admin', ?, ?)`,
+      [msgId, id, replied_by || 'Admin', String(reply).trim()]
+    );
     res.json({ success: true, error: null });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: { message: error.message } });
+  }
+}
+
+export async function getTicketMessages(req: Request, res: Response): Promise<void> {
+  const { id } = req.params;
+  try {
+    const [rows]: any = await pool.query(
+      'SELECT id, ticket_id, sender_role, sender_name, message, created_at FROM support_messages WHERE ticket_id = ? ORDER BY created_at ASC',
+      [id]
+    );
+    res.json({ data: rows, error: null });
+  } catch (error: any) {
+    res.status(500).json({ data: [], error: { message: error.message } });
+  }
+}
+
+export async function addUserTicketMessage(req: Request, res: Response): Promise<void> {
+  const { id } = req.params;
+  const { message, sender_name } = req.body;
+  if (!message || !String(message).trim()) {
+    res.status(400).json({ success: false, error: { message: 'Message is required' } });
+    return;
+  }
+
+  try {
+    const msgId = crypto.randomUUID();
+    await pool.query(
+      `INSERT INTO support_messages (id, ticket_id, sender_role, sender_name, message) VALUES (?, ?, 'user', ?, ?)`,
+      [msgId, id, sender_name || 'User', String(message).trim()]
+    );
+    res.status(201).json({ success: true, error: null });
   } catch (error: any) {
     res.status(500).json({ success: false, error: { message: error.message } });
   }

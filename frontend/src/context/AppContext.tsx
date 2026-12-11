@@ -1881,6 +1881,46 @@ export const AppProvider = ({ children }) => {
     return () => clearInterval(expInterval);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Notify logged-in donor when an admin replies to their support message
+  useEffect(() => {
+    if (!currentDonor?.phone || isDemoMode) return;
+    let active = true;
+
+    const checkSupportReplies = async () => {
+      try {
+        const res = await dbService.getMySupportRequests(currentDonor.phone);
+        if (!active || !res.data?.length) return;
+        const latestReply = res.data
+          .filter((r: any) => r.replied_at)
+          .sort((a: any, b: any) => new Date(b.replied_at).getTime() - new Date(a.replied_at).getTime())[0];
+
+        if (latestReply?.replied_at) {
+          const lastSeen = localStorage.getItem('bb_last_support_reply_at');
+          if (!lastSeen) {
+            localStorage.setItem('bb_last_support_reply_at', latestReply.replied_at);
+          } else if (new Date(latestReply.replied_at).getTime() > new Date(lastSeen).getTime()) {
+            localStorage.setItem('bb_last_support_reply_at', latestReply.replied_at);
+            showToast(
+              language === 'bn'
+                ? 'অ্যাডমিন আপনার সাপোর্ট মেসেজের উত্তর দিয়েছেন!'
+                : 'Admin replied to your support message!',
+              'success'
+            );
+          }
+        }
+      } catch {
+        // Ignore network errors
+      }
+    };
+
+    checkSupportReplies();
+    const replyInterval = setInterval(checkSupportReplies, 20000);
+    return () => {
+      active = false;
+      clearInterval(replyInterval);
+    };
+  }, [currentDonor?.phone]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Browser Notification State & Handlers
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(() => {
     return getNotificationPermission();

@@ -543,6 +543,29 @@ export const dbService = {
     return { success: !res.error, error: res.error };
   },
 
+  async getTicketMessages(ticketId: string): Promise<{ data: any[]; error: any }> {
+    if (isDemoMode) {
+      const msgs = JSON.parse(localStore.getItem(`bb_support_msgs_${ticketId}`) || '[]');
+      return { data: msgs, error: null };
+    }
+    const res = await apiRequest<any[]>(`/support/${encodeURIComponent(ticketId)}/messages`);
+    return { data: res.data || [], error: res.error };
+  },
+
+  async sendUserTicketMessage(ticketId: string, message: string, senderName?: string): Promise<{ success: boolean; error: any }> {
+    if (isDemoMode) {
+      const msgs = JSON.parse(localStore.getItem(`bb_support_msgs_${ticketId}`) || '[]');
+      msgs.push({ id: crypto.randomUUID(), ticket_id: ticketId, sender_role: 'user', sender_name: senderName || 'User', message, created_at: new Date().toISOString() });
+      localStore.setItem(`bb_support_msgs_${ticketId}`, JSON.stringify(msgs));
+      return { success: true, error: null };
+    }
+    const res = await apiRequest(`/support/${encodeURIComponent(ticketId)}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ message, sender_name: senderName || 'User' }),
+    });
+    return { success: !res.error, error: res.error };
+  },
+
   // ==========================================
   // DELETED USERS & DELETED EMERGENCIES AUDITING
   // ==========================================
