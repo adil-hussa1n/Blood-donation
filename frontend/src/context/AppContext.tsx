@@ -108,6 +108,8 @@ interface AppContextType {
   checkIfBlocked: (phone: string) => Promise<{ data: boolean; error?: any }>;
   accountStatusAlert: 'suspended' | 'reactivated' | null;
   dismissAccountStatusAlert: () => void;
+  hasUnreadSupportReply: boolean;
+  clearUnreadSupportReply: () => void;
   notificationPermission: NotificationPermission;
   isNotificationsSupported: boolean;
   isNotificationsEnabled: boolean;
@@ -1700,6 +1702,9 @@ export const AppProvider = ({ children }) => {
   }, [toast]);
 
   const [accountStatusAlert, setAccountStatusAlert] = useState<'suspended' | 'reactivated' | null>(null);
+  const [hasUnreadSupportReply, setHasUnreadSupportReply] = useState(false);
+
+  const clearUnreadSupportReply = () => setHasUnreadSupportReply(false);
 
   const dismissAccountStatusAlert = () => {
     const wasSuspended = accountStatusAlert === 'suspended';
@@ -1900,12 +1905,32 @@ export const AppProvider = ({ children }) => {
             localStorage.setItem('bb_last_support_reply_at', latestReply.replied_at);
           } else if (new Date(latestReply.replied_at).getTime() > new Date(lastSeen).getTime()) {
             localStorage.setItem('bb_last_support_reply_at', latestReply.replied_at);
+            setHasUnreadSupportReply(true);
             showToast(
               language === 'bn'
                 ? 'অ্যাডমিন আপনার সাপোর্ট মেসেজের উত্তর দিয়েছেন!'
                 : 'Admin replied to your support message!',
               'success'
             );
+            // Fire native mobile/browser notification if permission granted
+            if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+              try {
+                const notif = new Notification(
+                  language === 'bn' ? 'দারুণ ডোনার্স • সাপোর্ট উত্তর' : 'Darun Donors • Support Reply',
+                  {
+                    body: latestReply.admin_reply || (language === 'bn' ? 'অ্যাডমিন আপনার মেসেজের উত্তর দিয়েছেন।' : 'Admin replied to your support message.'),
+                    icon: '/logo.png',
+                    tag: 'support-reply',
+                  }
+                );
+                notif.onclick = () => {
+                  window.focus();
+                  window.location.href = '/support';
+                };
+              } catch {
+                // Ignore notification errors on restricted browsers
+              }
+            }
           }
         }
       } catch {
@@ -2944,6 +2969,8 @@ export const AppProvider = ({ children }) => {
         checkIfBlocked,
         accountStatusAlert,
         dismissAccountStatusAlert,
+        hasUnreadSupportReply,
+        clearUnreadSupportReply,
         notificationPermission,
         isNotificationsSupported: isNotificationsSupportedState,
         isNotificationsEnabled,

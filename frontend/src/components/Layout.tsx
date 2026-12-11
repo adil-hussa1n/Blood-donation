@@ -37,6 +37,8 @@ export default function Layout({ children }: LayoutProps) {
     isNotificationsSupported,
     accountStatusAlert,
     dismissAccountStatusAlert,
+    hasUnreadSupportReply,
+    clearUnreadSupportReply,
   } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuAnimKey, setMobileMenuAnimKey] = useState(0);
@@ -587,6 +589,25 @@ export default function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
+      {/* Account Reactivated / Support Reply Attention Banner */}
+      {hasUnreadSupportReply && location.pathname !== '/support' && (
+        <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-600 text-white py-2 px-4 text-xs font-bold flex items-center justify-center gap-3 shadow-md animate-fade-in">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+            {language === 'bn'
+              ? 'অ্যাডমিন আপনার সাপোর্ট মেসেজের উত্তর দিয়েছেন!'
+              : 'Admin replied to your support message!'}
+          </span>
+          <Link
+            to="/support"
+            onClick={clearUnreadSupportReply}
+            className="px-2.5 py-0.5 rounded-lg bg-white text-emerald-700 font-extrabold hover:bg-emerald-50 transition-colors shrink-0"
+          >
+            {language === 'bn' ? 'উত্তর দেখুন →' : 'View Reply →'}
+          </Link>
+        </div>
+      )}
+
       <DonorWarningAlertModal />
       {accountStatusAlert && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md animate-fade-in">
