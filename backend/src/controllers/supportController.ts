@@ -138,6 +138,8 @@ export async function markSupportRepliesSeen(req: Request, res: Response): Promi
     res.status(500).json({ success: false, error: { message: error.message } });
   }
 }
+
+export async function deleteSupportRequest(req: Request, res: Response): Promise<void> {
   const { id } = req.params;
   try {
     await pool.query('DELETE FROM support_messages WHERE ticket_id = ?', [id]);
