@@ -1897,14 +1897,15 @@ export const AppProvider = ({ children }) => {
     return () => clearInterval(expInterval);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Notify logged-in donor when an admin replies to their support message
+  // Notify logged-in or guest/blocked donor when an admin replies to their support message
   useEffect(() => {
-    if (!currentDonor?.phone || isDemoMode) return;
+    const supportPhone = currentDonor?.phone || localStorage.getItem('bb_support_phone');
+    if (!supportPhone || isDemoMode) return;
     let active = true;
 
     const checkSupportReplies = async () => {
       try {
-        const res = await dbService.getMySupportRequests(currentDonor.phone);
+        const res = await dbService.getMySupportRequests(supportPhone);
         if (!active || !res.data?.length) return;
         const latestReply = res.data
           .filter((r: any) => r.replied_at)

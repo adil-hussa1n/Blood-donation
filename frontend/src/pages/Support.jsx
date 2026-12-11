@@ -7,7 +7,7 @@ import { dbService } from '../services/db';
 export default function Support() {
   const { language, t, currentDonor } = useApp();
   const [activeTab, setActiveTab] = useState('support'); // 'support' or 'problem'
-  
+
   // Form fields
   const [name, setName] = useState(currentDonor?.name || '');
   const [phone, setPhone] = useState(currentDonor?.phone || '');
@@ -51,10 +51,11 @@ export default function Support() {
   }, []);
 
   useEffect(() => {
-    if (currentDonor?.phone) {
-      setPhone((prev) => prev || currentDonor.phone);
-      setName((prev) => prev || currentDonor.name || '');
-      loadMyTickets(currentDonor.phone, false);
+    const targetPhone = currentDonor?.phone || localStorage.getItem('bb_support_phone') || '';
+    if (targetPhone) {
+      setPhone((prev) => prev || targetPhone);
+      if (currentDonor?.name) setName((prev) => prev || currentDonor.name);
+      loadMyTickets(targetPhone, false);
     }
     return () => setExpandedTicketId(null);
   }, [currentDonor?.phone]);
@@ -163,6 +164,10 @@ export default function Support() {
     try {
       const res = await dbService.submitSupportRequest(requestData);
       if (res.success) {
+        try {
+          localStorage.setItem('bb_support_phone', phone.trim());
+        } catch {}
+        loadMyTickets(phone.trim(), true);
         setSuccessMsg(t('supportSuccessMsg'));
         setName('');
         setPhone('');
@@ -195,22 +200,20 @@ export default function Support() {
       <div className="flex p-1 bg-slate-100 dark:bg-zinc-900/60 rounded-xl border border-slate-200/50 dark:border-zinc-800/40">
         <button
           onClick={() => setActiveTab('support')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold transition-all ${
-            activeTab === 'support'
+          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold transition-all ${activeTab === 'support'
               ? 'bg-white dark:bg-zinc-800 text-red-500 shadow-sm'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-          }`}
+            }`}
         >
           <MessageSquare className="w-4 h-4" />
           {t('contactSupportTab')}
         </button>
         <button
           onClick={() => setActiveTab('problem')}
-          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold transition-all ${
-            activeTab === 'problem'
+          className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-bold transition-all ${activeTab === 'problem'
               ? 'bg-white dark:bg-zinc-800 text-red-500 shadow-sm'
               : 'text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-          }`}
+            }`}
         >
           <AlertTriangle className="w-4 h-4" />
           {t('reportProblemTab')}
@@ -340,7 +343,7 @@ export default function Support() {
       </div>
 
       {/* User's Submitted Support Messages & Admin Replies */}
-      {(currentDonor?.phone || myTickets.length > 0) && (
+      {(currentDonor?.phone || localStorage.getItem('bb_support_phone') || myTickets.length > 0) && (
         <div id="my-support-messages" className="glass-panel rounded-3xl p-5 sm:p-8 shadow-sm space-y-4 scroll-mt-20">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
@@ -377,11 +380,10 @@ export default function Support() {
                       className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-100/60 dark:hover:bg-zinc-800/40 transition-colors"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0 ${
-                          ticket.type === 'problem'
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0 ${ticket.type === 'problem'
                             ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                             : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                        }`}>
+                          }`}>
                           {ticket.type === 'problem' ? 'Problem' : 'Support'}
                         </span>
                         <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300 truncate">
@@ -389,11 +391,10 @@ export default function Support() {
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                          ticket.admin_reply
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${ticket.admin_reply
                             ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                             : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
-                        }`}>
+                          }`}>
                           {ticket.admin_reply ? (language === 'bn' ? 'উত্তর দেওয়া হয়েছে' : 'Replied') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}
                         </span>
                         <span
@@ -412,41 +413,40 @@ export default function Support() {
                     {isExpanded && (
                       <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-2 border-t border-slate-200/50 dark:border-zinc-800/70 space-y-2.5 animate-fade-in">
                         <div className="max-h-72 overflow-y-auto pr-1 space-y-2">
-                        {/* Initial Ticket Message */}
-                        <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs sm:text-sm text-slate-800 dark:text-zinc-100">
-                          <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 block mb-0.5">
-                            {language === 'bn' ? 'আপনার মেসেজ:' : 'You:'}
-                          </span>
-                          <p className="leading-relaxed">{ticket.message}</p>
-                        </div>
-
-                        {/* Legacy single admin_reply if no thread messages yet */}
-                        {thread.length === 0 && ticket.admin_reply && (
-                          <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300">
-                            <span className="text-[10px] font-bold block mb-0.5">
-                              {language === 'bn' ? 'অ্যাডমিন:' : 'Admin:'}
+                          {/* Initial Ticket Message */}
+                          <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs sm:text-sm text-slate-800 dark:text-zinc-100">
+                            <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 block mb-0.5">
+                              {language === 'bn' ? 'আপনার মেসেজ:' : 'You:'}
                             </span>
-                            <p className="leading-relaxed">{ticket.admin_reply}</p>
+                            <p className="leading-relaxed">{ticket.message}</p>
                           </div>
-                        )}
 
-                        {/* Multi-turn Chat Thread */}
-                        {thread.map((m) => (
-                          <div
-                            key={m.id}
-                            className={`p-2.5 rounded-xl text-xs sm:text-sm border ${
-                              m.sender_role === 'admin'
-                                ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
-                                : 'bg-blue-500/10 border-blue-500/20 text-slate-800 dark:text-zinc-100'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2 text-[10px] font-bold mb-0.5 opacity-80">
-                              <span>{m.sender_role === 'admin' ? (language === 'bn' ? 'অ্যাডমিন' : 'Admin') : (language === 'bn' ? 'আপনি' : 'You')}</span>
-                              <span>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          {/* Legacy single admin_reply if no thread messages yet */}
+                          {thread.length === 0 && ticket.admin_reply && (
+                            <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300">
+                              <span className="text-[10px] font-bold block mb-0.5">
+                                {language === 'bn' ? 'অ্যাডমিন:' : 'Admin:'}
+                              </span>
+                              <p className="leading-relaxed">{ticket.admin_reply}</p>
                             </div>
-                            <p className="leading-relaxed">{m.message}</p>
-                          </div>
-                        ))}
+                          )}
+
+                          {/* Multi-turn Chat Thread */}
+                          {thread.map((m) => (
+                            <div
+                              key={m.id}
+                              className={`p-2.5 rounded-xl text-xs sm:text-sm border ${m.sender_role === 'admin'
+                                  ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                                  : 'bg-blue-500/10 border-blue-500/20 text-slate-800 dark:text-zinc-100'
+                                }`}
+                            >
+                              <div className="flex items-center justify-between gap-2 text-[10px] font-bold mb-0.5 opacity-80">
+                                <span>{m.sender_role === 'admin' ? (language === 'bn' ? 'অ্যাডমিন' : 'Admin') : (language === 'bn' ? 'আপনি' : 'You')}</span>
+                                <span>{new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                              </div>
+                              <p className="leading-relaxed">{m.message}</p>
+                            </div>
+                          ))}
                         </div>
 
                         {/* User Follow-up Chat Input */}
