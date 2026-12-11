@@ -84,6 +84,7 @@ interface AppContextType {
   unblockDonorByPhone: (phone: string) => Promise<{ success: boolean; error?: any }>;
   getBlockedPhones: () => Promise<{ success: boolean; data: any[]; error?: any }>;
   getSupportRequests: () => Promise<{ data?: any[]; error?: any }>;
+  replySupportRequest: (id: string, reply: string) => Promise<{ success: boolean; error?: any }>;
   getDeletedDonors: () => Promise<{ success: boolean; data: any[]; error?: any }>;
   getDeletedEmergencies: () => Promise<{ success: boolean; data: any[]; error?: any }>;
   getDonorCardConfig: () => Promise<{ success: boolean; data: any; error?: any }>;
@@ -2647,6 +2648,13 @@ export const AppProvider = ({ children }) => {
     return await dbService.getSupportRequests(adminUser, adminPass);
   };
 
+  const replySupportRequest = async (id: string, reply: string) => {
+    if (!isAdmin) return { success: false, error: { message: 'Unauthorized' } };
+    const adminUser = adminCredentials?.username || '';
+    const adminPass = adminCredentials?.password || '';
+    return await dbService.replySupportRequest(id, reply, adminUser, adminPass);
+  };
+
   const getDeletedDonors = async () => {
     if (!isAdmin) return { success: false, data: [], error: { message: 'Unauthorized' } };
     const adminUser = adminCredentials?.username || '';
@@ -2872,6 +2880,7 @@ export const AppProvider = ({ children }) => {
         unblockDonorByPhone,
         getBlockedPhones,
         getSupportRequests,
+        replySupportRequest,
         getDeletedDonors,
         getDeletedEmergencies,
         getDonorCardConfig,
