@@ -105,6 +105,8 @@ interface AppContextType {
   refreshDonorWarnings: () => Promise<void>;
   showToast: (message: string, type?: 'success' | 'error' | 'warning') => void;
   checkIfBlocked: (phone: string) => Promise<{ data: boolean; error?: any }>;
+  accountStatusAlert: 'suspended' | 'reactivated' | null;
+  dismissAccountStatusAlert: () => void;
   notificationPermission: NotificationPermission;
   isNotificationsSupported: boolean;
   isNotificationsEnabled: boolean;
@@ -1696,6 +1698,16 @@ export const AppProvider = ({ children }) => {
     }
   }, [toast]);
 
+  const [accountStatusAlert, setAccountStatusAlert] = useState<'suspended' | 'reactivated' | null>(null);
+
+  const dismissAccountStatusAlert = () => {
+    const wasSuspended = accountStatusAlert === 'suspended';
+    setAccountStatusAlert(null);
+    if (wasSuspended) {
+      window.location.reload();
+    }
+  };
+
   // Active logged-in donor session
   const [currentDonor, setCurrentDonorState] = useState<any>(() => {
     try {
@@ -1782,18 +1794,14 @@ export const AppProvider = ({ children }) => {
 
         const blockRes = await dbService.checkIfBlocked(session.donor.phone);
         if (blockRes.data === true) {
-          // Immediately wipe session and kick the user out
+          // Immediately wipe session and show prominent suspension alert
+          localStorage.setItem('bb_was_blocked_phone', session.donor.phone);
           localStorage.removeItem('bb_donor_session');
           if (intervalId) clearInterval(intervalId);
-          showToast(
-            localStorage.getItem('language') === 'bn'
-              ? 'আপনার অ্যাকাউন্টটি Darun Tech কর্তৃক স্থগিত করা হয়েছে।'
-              : 'Your account has been suspended by Darun Tech.',
-            'error'
-          );
-          setTimeout(() => {
-            window.location.reload();
-          }, 2500);
+          setAccountStatusAlert('suspended');
+        } else if (blockRes.data === false && localStorage.getItem('bb_was_blocked_phone') === session.donor.phone) {
+          localStorage.removeItem('bb_was_blocked_phone');
+          setAccountStatusAlert('reactivated');
         }
       } catch (e) {
         // Silently ignore network errors to avoid noise
@@ -2006,17 +2014,13 @@ export const AppProvider = ({ children }) => {
         if (session && session.donor && session.donor.phone) {
           const blockRes = await dbService.checkIfBlocked(session.donor.phone);
           if (blockRes.data === true) {
+            localStorage.setItem('bb_was_blocked_phone', session.donor.phone);
             localStorage.removeItem('bb_donor_session');
-            showToast(
-              language === 'bn'
-                ? 'আপনার অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে। আরও তথ্যের জন্য সহায়তায় যোগাযোগ করুন।'
-                : 'Your account has been deactivated. Please contact support.',
-              'error'
-            );
-            setTimeout(() => {
-              window.location.reload();
-            }, 3000);
+            setAccountStatusAlert('suspended');
             return;
+          } else if (blockRes.data === false && localStorage.getItem('bb_was_blocked_phone') === session.donor.phone) {
+            localStorage.removeItem('bb_was_blocked_phone');
+            setAccountStatusAlert('reactivated');
           }
         }
       }
@@ -2830,6 +2834,8 @@ export const AppProvider = ({ children }) => {
         refreshDonorWarnings,
         showToast,
         checkIfBlocked,
+        accountStatusAlert,
+        dismissAccountStatusAlert,
         notificationPermission,
         isNotificationsSupported: isNotificationsSupportedState,
         isNotificationsEnabled,

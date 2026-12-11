@@ -35,6 +35,8 @@ export default function Layout({ children }: LayoutProps) {
     isNotificationsEnabled,
     toggleNotifications,
     isNotificationsSupported,
+    accountStatusAlert,
+    dismissAccountStatusAlert,
   } = useApp();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileMenuAnimKey, setMobileMenuAnimKey] = useState(0);
@@ -586,6 +588,66 @@ export default function Layout({ children }: LayoutProps) {
         </div>
       </footer>
       <DonorWarningAlertModal />
+      {accountStatusAlert && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md animate-fade-in">
+          <div className="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl overflow-hidden animate-scale-up">
+            <div className={`h-2 w-full ${accountStatusAlert === 'suspended' ? 'bg-gradient-to-r from-red-600 via-rose-500 to-red-600' : 'bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-500'}`} />
+            <div className="p-6 sm:p-7 flex flex-col items-center text-center space-y-4">
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center border ${
+                accountStatusAlert === 'suspended'
+                  ? 'bg-red-500/10 border-red-500/25 text-red-600 dark:text-red-400'
+                  : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400'
+              }`}>
+                {accountStatusAlert === 'suspended' ? (
+                  <AlertOctagon className="w-8 h-8" />
+                ) : (
+                  <Shield className="w-8 h-8" />
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <h3 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+                  {accountStatusAlert === 'suspended'
+                    ? (language === 'bn' ? 'অ্যাকাউন্ট স্থগিত করা হয়েছে' : 'Account Suspended')
+                    : (language === 'bn' ? 'অ্যাকাউন্ট পুনরায় সক্রিয় হয়েছে!' : 'Account Reactivated!')}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
+                  {accountStatusAlert === 'suspended'
+                    ? (language === 'bn'
+                        ? 'আপনার ডোনার অ্যাকাউন্টটি Darun Tech কর্তৃক স্থগিত করা হয়েছে। আরও তথ্যের জন্য অনুগ্রহ করে সহায়তা কেন্দ্রে যোগাযোগ করুন।'
+                        : 'Your donor account has been suspended by Darun Tech. Please contact support for more information.')
+                    : (language === 'bn'
+                        ? 'আপনার ডোনার অ্যাকাউন্টটি Darun Tech কর্তৃক আনব্লক এবং পুনরায় সক্রিয় করা হয়েছে। জীবন বাঁচাতে এগিয়ে আসার জন্য ধন্যবাদ!'
+                        : 'Your donor account has been unblocked and reactivated by Darun Tech. Thank you for continuing to save lives!')}
+                </p>
+              </div>
+
+              <div className="w-full flex flex-col sm:flex-row gap-2.5 pt-2">
+                {accountStatusAlert === 'suspended' && (
+                  <Link
+                    to="/support"
+                    onClick={dismissAccountStatusAlert}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs sm:text-sm transition-colors text-center"
+                  >
+                    {language === 'bn' ? 'সহায়তায় যোগাযোগ' : 'Contact Support'}
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={dismissAccountStatusAlert}
+                  className={`flex-1 py-2.5 px-4 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer ${
+                    accountStatusAlert === 'suspended'
+                      ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-red-500/20'
+                      : 'bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/20'
+                  }`}
+                >
+                  {language === 'bn' ? 'বুঝেছি' : 'OK, Got It'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {showLogoutConfirm && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in"
