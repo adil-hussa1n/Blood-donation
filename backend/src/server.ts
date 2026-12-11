@@ -42,7 +42,7 @@ app.use(
           'https://*.doubleclick.net',
           'https://ep2.adtrafficquality.google',
         ],
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://accounts.google.com'],
         fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
         imgSrc: [
           "'self'",
@@ -55,12 +55,14 @@ app.use(
           'https://*.google.com',
           'https://*.doubleclick.net',
           'https://*.googlesyndication.com',
+          'https://ep1.adtrafficquality.google',
           'https://api.qrserver.com',
         ],
         connectSrc: ["'self'", 'https:', 'http://localhost:*', 'ws:', 'wss:'],
         frameSrc: [
           "'self'",
           'https://accounts.google.com',
+          'https://www.google.com',
           'https://googleads.g.doubleclick.net',
           'https://*.doubleclick.net',
           'https://ep2.adtrafficquality.google',
