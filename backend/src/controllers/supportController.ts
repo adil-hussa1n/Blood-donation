@@ -39,7 +39,7 @@ export async function getMySupportRequests(req: Request, res: Response): Promise
 
   try {
     const [rows]: any = await pool.query(
-      'SELECT id, type, name, phone, issue_type, message, admin_reply, replied_at, replied_by, created_at FROM support_requests WHERE phone = ? ORDER BY created_at DESC',
+      'SELECT id, type, name, phone, issue_type, message, admin_reply, replied_at, replied_by, reply_seen_by_user, created_at FROM support_requests WHERE phone = ? ORDER BY created_at DESC',
       [phone]
     );
     res.json({ data: rows, error: null });
@@ -60,7 +60,7 @@ export async function replySupportRequest(req: Request, res: Response): Promise<
   try {
     const msgId = crypto.randomUUID();
     await pool.query(
-      `UPDATE support_requests SET admin_reply = ?, replied_at = NOW(), replied_by = ? WHERE id = ?`,
+      `UPDATE support_requests SET admin_reply = ?, replied_at = NOW(), replied_by = ?, reply_seen_by_user = 0 WHERE id = ?`,
       [String(reply).trim(), replied_by || 'Admin', id]
     );
     await pool.query(
@@ -125,7 +125,19 @@ export async function editTicketMessage(req: Request, res: Response): Promise<vo
   }
 }
 
-export async function deleteSupportRequest(req: Request, res: Response): Promise<void> {
+export async function markSupportRepliesSeen(req: Request, res: Response): Promise<void> {
+  const { phone } = req.body;
+  if (!phone || !String(phone).trim()) {
+    res.status(400).json({ success: false, error: { message: 'Phone is required' } });
+    return;
+  }
+  try {
+    await pool.query('UPDATE support_requests SET reply_seen_by_user = 1 WHERE phone = ?', [String(phone).trim()]);
+    res.json({ success: true, error: null });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: { message: error.message } });
+  }
+}
   const { id } = req.params;
   try {
     await pool.query('DELETE FROM support_messages WHERE ticket_id = ?', [id]);

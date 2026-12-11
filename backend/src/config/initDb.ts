@@ -215,6 +215,7 @@ export async function initDatabase() {
       `ALTER TABLE support_requests ADD COLUMN admin_reply TEXT NULL`,
       `ALTER TABLE support_requests ADD COLUMN replied_at DATETIME NULL`,
       `ALTER TABLE support_requests ADD COLUMN replied_by VARCHAR(150) NULL`,
+      `ALTER TABLE support_requests ADD COLUMN reply_seen_by_user TINYINT(1) DEFAULT 0`,
     ]) {
       try {
         await dbConn.query(colSql);

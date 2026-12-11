@@ -1713,6 +1713,10 @@ export const AppProvider = ({ children }) => {
   const clearUnreadSupportReply = () => {
     try {
       localStorage.removeItem('bb_unread_support_reply');
+      const supportPhone = currentDonor?.phone || localStorage.getItem('bb_support_phone');
+      if (supportPhone && !isDemoMode) {
+        dbService.markSupportRepliesSeen(supportPhone).catch(() => {});
+      }
     } catch {}
     setHasUnreadSupportReply(false);
   };
@@ -1908,7 +1912,7 @@ export const AppProvider = ({ children }) => {
         const res = await dbService.getMySupportRequests(supportPhone);
         if (!active || !res.data?.length) return;
         const latestReply = res.data
-          .filter((r: any) => r.replied_at)
+          .filter((r: any) => r.replied_at && (r.reply_seen_by_user === 0 || r.reply_seen_by_user === false))
           .sort((a: any, b: any) => new Date(b.replied_at).getTime() - new Date(a.replied_at).getTime())[0];
 
         if (latestReply?.replied_at) {

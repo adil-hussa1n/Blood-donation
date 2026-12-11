@@ -587,6 +587,15 @@ export const dbService = {
     return { success: !res.error, error: res.error };
   },
 
+  async markSupportRepliesSeen(phone: string): Promise<{ success: boolean; error: any }> {
+    if (isDemoMode) return { success: true, error: null };
+    const res = await apiRequest('/support/mark-seen', {
+      method: 'POST',
+      body: JSON.stringify({ phone: phone.trim() }),
+    });
+    return { success: !res.error, error: res.error };
+  },
+
   // ==========================================
   // DELETED USERS & DELETED EMERGENCIES AUDITING
   // ==========================================
