@@ -14,13 +14,18 @@ export default function Support() {
   const [issueType, setIssueType] = useState('bug_report');
   const [myTickets, setMyTickets] = useState([]);
   const [ticketsLoading, setTicketsLoading] = useState(false);
+  const [expandedTicketId, setExpandedTicketId] = useState(null);
 
   const loadMyTickets = async (targetPhone) => {
     const cleanPhone = (targetPhone || '').trim();
     if (!cleanPhone) return;
     setTicketsLoading(true);
     const res = await dbService.getMySupportRequests(cleanPhone);
-    setMyTickets(res.data || []);
+    const list = res.data || [];
+    setMyTickets(list);
+    if (list.length > 0) {
+      setExpandedTicketId(list[0].id);
+    }
     setTicketsLoading(false);
   };
 
@@ -273,16 +278,16 @@ export default function Support() {
 
       {/* User's Submitted Support Messages & Admin Replies */}
       {(currentDonor?.phone || myTickets.length > 0) && (
-        <div className="glass-panel rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-blue-500" />
-              <span>{language === 'bn' ? 'আমার সাপোর্ট মেসেজ ও উত্তর' : 'My Support Messages & Replies'}</span>
+        <div className="glass-panel rounded-3xl p-5 sm:p-8 shadow-sm space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
+              <MessageSquare className="w-5 h-5 text-blue-500 shrink-0" />
+              <span className="truncate">{language === 'bn' ? 'আমার সাপোর্ট মেসেজ' : 'My Support Messages'}</span>
             </h2>
             <button
               type="button"
               onClick={() => loadMyTickets(currentDonor?.phone || phone)}
-              className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer shrink-0"
             >
               {ticketsLoading ? '...' : (language === 'bn' ? 'রিফ্রেশ' : 'Refresh')}
             </button>
@@ -293,41 +298,58 @@ export default function Support() {
               {language === 'bn' ? 'আপনার কোনো সাপোর্ট মেসেজ পাওয়া যায়নি।' : 'No support messages found for your account yet.'}
             </p>
           ) : (
-            <div className="space-y-3">
-              {myTickets.map((ticket) => (
-                <div key={ticket.id} className="p-4 rounded-2xl bg-slate-50/80 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
-                      ticket.type === 'problem'
-                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                        : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                    }`}>
-                      {ticket.type === 'problem' ? 'Problem' : 'Support'}
-                    </span>
-                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                      ticket.admin_reply
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
-                    }`}>
-                      {ticket.admin_reply ? (language === 'bn' ? 'উত্তর দেওয়া হয়েছে' : 'Replied') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}
-                    </span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-200 leading-relaxed">
-                    {ticket.message}
-                  </p>
-                  {ticket.admin_reply && (
-                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 space-y-1">
-                      <div className="font-bold flex items-center justify-between text-[11px]">
-                        <span>{language === 'bn' ? 'অ্যাডমিনের উত্তর:' : 'Admin Reply:'}</span>
-                        {ticket.replied_at && (
-                          <span className="opacity-75 font-normal">{new Date(ticket.replied_at).toLocaleString()}</span>
+            <div className="space-y-2.5">
+              {myTickets.map((ticket) => {
+                const isExpanded = expandedTicketId === ticket.id;
+                return (
+                  <div key={ticket.id} className="rounded-2xl bg-slate-50/80 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 overflow-hidden transition-all">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedTicketId(isExpanded ? null : ticket.id)}
+                      className="w-full p-3.5 sm:p-4 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-slate-100/60 dark:hover:bg-zinc-800/40 transition-colors"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase shrink-0 ${
+                          ticket.type === 'problem'
+                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                            : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                        }`}>
+                          {ticket.type === 'problem' ? 'Problem' : 'Support'}
+                        </span>
+                        <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300 truncate">
+                          {ticket.message}
+                        </span>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 ${
+                        ticket.admin_reply
+                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                          : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
+                      }`}>
+                        {ticket.admin_reply ? (language === 'bn' ? 'উত্তর দেওয়া হয়েছে' : 'Replied') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="px-3.5 pb-3.5 sm:px-4 sm:pb-4 pt-1 border-t border-slate-200/50 dark:border-zinc-800/70 space-y-2.5 animate-fade-in">
+                        <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-200 leading-relaxed">
+                          {ticket.message}
+                        </p>
+                        {ticket.admin_reply && (
+                          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 space-y-1">
+                            <div className="font-bold flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                              <span>{language === 'bn' ? 'অ্যাডমিনের উত্তর:' : 'Admin Reply:'}</span>
+                              {ticket.replied_at && (
+                                <span className="opacity-75 font-normal text-[10px]">{new Date(ticket.replied_at).toLocaleString()}</span>
+                              )}
+                            </div>
+                            <p className="leading-relaxed">{ticket.admin_reply}</p>
+                          </div>
                         )}
                       </div>
-                      <p>{ticket.admin_reply}</p>
-                    </div>
-                  )}
-                </div>
-              ))}
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
