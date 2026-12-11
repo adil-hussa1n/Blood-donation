@@ -327,8 +327,47 @@ export default function Home() {
                 <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
               )}
             </span>
-            <span className={`text-slate-400 text-xs transition-transform duration-200 ${filterOpen ? 'rotate-180' : ''}`}>▼</span>
+            <span className={`w-7 h-7 rounded-lg bg-slate-100 dark:bg-zinc-800 flex items-center justify-center text-slate-600 dark:text-zinc-300 transition-transform duration-200 ${filterOpen ? 'rotate-180' : ''}`}>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
           </button>
+        </div>
+
+        {/* Mobile & Tablet Quick Blood Group Selection (Always visible) */}
+        <div className="md:hidden glass-panel rounded-2xl p-3.5 border border-slate-200/60 dark:border-zinc-800/60 space-y-2 shadow-xs">
+          <div className="flex items-center justify-between">
+            <label className="text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider">
+              {t('bloodGroup')}
+            </label>
+            <span className="text-[11px] text-slate-400 dark:text-zinc-500">
+              {appliedBloodGroup ? `${t('selectedLabel') || 'Selected'}: ${appliedBloodGroup}` : (language === 'bn' ? 'সব রক্তের গ্রুপ' : 'All Blood Groups')}
+            </span>
+          </div>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
+            {BLOOD_GROUPS.map((group) => {
+              const active = appliedBloodGroup === group;
+              return (
+                <button
+                  key={group}
+                  type="button"
+                  onClick={() => {
+                    const next = active ? '' : group;
+                    setLocalBloodGroup(next);
+                    setAppliedBloodGroup(next);
+                  }}
+                  className={`py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+                    active
+                      ? 'bg-red-600 text-white border-red-600 shadow-sm shadow-red-500/25'
+                      : 'bg-white/70 dark:bg-zinc-900/70 text-slate-700 dark:text-zinc-200 border-slate-200/70 dark:border-zinc-800 hover:border-red-300'
+                  }`}
+                >
+                  {group}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Filter Card Form (Visible on desktop/tablet, toggleable on mobile) */}
