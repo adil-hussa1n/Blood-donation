@@ -2725,9 +2725,72 @@ export default function Admin() {
                         {req.message}
                       </p>
 
-                      {req.admin_reply && (
-                        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
-                          <span className="font-bold">Admin Reply:</span> {req.admin_reply}
+                      <button
+                        type="button"
+                        onClick={() => setOpenChatTicketId(openChatTicketId === req.id ? null : req.id)}
+                        className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                      >
+                        {openChatTicketId === req.id ? 'Hide Chat Thread' : 'View Chat Thread'}
+                      </button>
+
+                      {openChatTicketId === req.id && (
+                        <div className="space-y-1.5 max-h-56 overflow-y-auto p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800">
+                          {(adminTicketMessages[req.id] || []).length === 0 ? (
+                            <p className="text-[11px] text-slate-400 text-center py-2">No follow-up messages yet.</p>
+                          ) : (
+                            (adminTicketMessages[req.id] || []).map((m) => (
+                              <div
+                                key={m.id}
+                                className={`p-2 rounded-lg text-xs border ${
+                                  m.sender_role === 'admin'
+                                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                                    : 'bg-blue-500/10 border-blue-500/20 text-slate-800 dark:text-zinc-200'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 text-[10px] font-bold mb-0.5">
+                                  <span>{m.sender_role === 'admin' ? 'Admin' : req.name}</span>
+                                  {m.sender_role === 'admin' && editingMsgId !== m.id && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingMsgId(m.id);
+                                        setEditingMsgText(m.message);
+                                      }}
+                                      className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                                    >
+                                      Edit
+                                    </button>
+                                  )}
+                                </div>
+                                {editingMsgId === m.id ? (
+                                  <div className="flex items-center gap-1 mt-1">
+                                    <input
+                                      type="text"
+                                      value={editingMsgText}
+                                      onChange={(e) => setEditingMsgText(e.target.value)}
+                                      className="flex-1 px-2 py-1 rounded border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => handleEditSupportMessage(m.id, req.id)}
+                                      className="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      Save
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingMsgId(null)}
+                                      className="px-2 py-1 rounded bg-slate-200 dark:bg-zinc-700 text-[10px] font-bold cursor-pointer"
+                                    >
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <p>{m.message}</p>
+                                )}
+                              </div>
+                            ))
+                          )}
                         </div>
                       )}
 
