@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Shield, AlertTriangle, ShieldAlert, AlertOctagon, Trash2, Heart, Flame, LogOut, CheckCircle, MapPin, ChevronLeft, ChevronRight, Ban, MessageSquare, Search, Calendar, Filter, X, UserX, FileX, Clock, Phone, AlertCircle, CreditCard, Tag, Plus, Edit3, Edit2, Edit, Save, Activity, History, UserCheck, RefreshCw, LayoutList, LayoutGrid, GraduationCap } from 'lucide-react';
 import { useApp, BLOOD_GROUPS, DISTRICT_AREAS, SPECIAL_ROLES, getSpecialRoleBadge, normalizeDonor, getAreaLabel, getDistrictBadge, isDefaultLetterAvatar } from '../context/AppContext';
+import { dbService } from '../services/db';
 import InstituteAutocomplete from '../components/InstituteAutocomplete';
 import AdminWarningModal from '../components/AdminWarningModal';
 
