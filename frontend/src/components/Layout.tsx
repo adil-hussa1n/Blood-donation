@@ -257,7 +257,7 @@ export default function Layout({ children }: LayoutProps) {
                 <button
                   onClick={toggleNotifications}
                   className={`hidden lg:flex relative w-9 h-9 xl:w-9.5 xl:h-9.5 items-center justify-center rounded-xl transition-all duration-200 border shadow-xs cursor-pointer group active:scale-95 ${isNotificationsEnabled
-                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20'
+                    ? 'bg-gradient-to-br from-rose-500/15 to-red-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400 hover:from-rose-500/25 hover:to-red-500/20 shadow-sm shadow-rose-500/15'
                     : 'text-slate-500 hover:text-red-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-red-400 dark:hover:bg-zinc-900 border-slate-200/50 dark:border-zinc-800/50'
                     }`}
                   aria-label="Toggle Emergency Alerts"
@@ -265,9 +265,9 @@ export default function Layout({ children }: LayoutProps) {
                 >
                   {isNotificationsEnabled ? (
                     <span className="relative flex items-center justify-center">
-                      <BellRing className="w-4 h-4 xl:w-4 xl:h-4 text-rose-500" />
+                      <BellRing className="w-4 h-4 xl:w-4.5 xl:h-4.5 text-rose-500 animate-bell-swing" />
                       <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-                      <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500" />
+                      <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white dark:ring-zinc-900" />
                     </span>
                   ) : (
                     <Bell className="w-4 h-4 xl:w-4 xl:h-4 group-hover:scale-110 transition-transform" />
