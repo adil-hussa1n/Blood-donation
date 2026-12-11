@@ -67,6 +67,7 @@ ADMIN_GOOGLE_EMAIL=adilh5353@gmail.com,daruntech.pvt.ltd@gmail.com
 3. Set the target container port to `80`.
 4. Enable **HTTPS (Let's Encrypt)**. Dokploy automatically provisions and renews SSL certificates via Traefik.
 5. In your DNS provider (Cloudflare, Namecheap, etc.), create an **A Record** pointing `bloodify.yourdomain.com` to your VPS IP address.
+   - *Note for external MySQL connections (e.g. `sql.daruntech.cloud:12345`):* Keep the MySQL subdomain set to **DNS only (grey cloud)** in Cloudflare, as Cloudflare's orange-cloud proxy only forwards HTTP/HTTPS traffic and blocks custom TCP ports.
 
 ### Step 6: Deploy!
 Click **Deploy** in Dokploy.

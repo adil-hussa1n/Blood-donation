@@ -94,6 +94,15 @@ npm run dev
 
 ---
 
+## ✨ Key Features
+
+- **Smart Blood Donor Card**: Dual-sided digital card with offline/production base64 QR code verification, A4 portrait 1-page PDF/print layout with cut/fold guide, and partner sponsorship offers.
+- **Help & Support Inbox (WhatsApp-Style Chat)**: Multi-turn support chat (`support_messages`), 5-per-page pagination, ticket minimize/delete, admin multi-reply & message editing, cross-device `reply_seen_by_user` sync, and support access for logged-out/blocked users.
+- **Account Status & Session Security**: Instant **Account Suspended** and **Account Reactivated** modals, automatic JWT expiration logout (`30d` sessions), and role-based admin controls.
+- **Responsive Light & Dark Modes**: High-contrast dark mode surfaces, custom Area/Profession dropdowns, toggle-switch cards, and pagination scroll-to-top.
+
+---
+
 ## 🛠️ Individual Workspace Scripts
 
 | Command | Description |
