@@ -42,6 +42,14 @@ export default function Support() {
   };
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hash === '#my-support-messages') {
+      setTimeout(() => {
+        document.getElementById('my-support-messages')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+    }
+  }, []);
+
+  useEffect(() => {
     if (currentDonor?.phone) {
       setPhone((prev) => prev || currentDonor.phone);
       setName((prev) => prev || currentDonor.name || '');
@@ -332,7 +340,7 @@ export default function Support() {
 
       {/* User's Submitted Support Messages & Admin Replies */}
       {(currentDonor?.phone || myTickets.length > 0) && (
-        <div className="glass-panel rounded-3xl p-5 sm:p-8 shadow-sm space-y-4">
+        <div id="my-support-messages" className="glass-panel rounded-3xl p-5 sm:p-8 shadow-sm space-y-4 scroll-mt-20">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
               <MessageSquare className="w-5 h-5 text-blue-500 shrink-0" />

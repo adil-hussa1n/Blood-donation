@@ -602,7 +602,7 @@ export default function Layout({ children }: LayoutProps) {
               : 'Admin replied to your support message!'}
           </span>
           <Link
-            to="/support"
+            to="/support#my-support-messages"
             onClick={clearUnreadSupportReply}
             className="px-2.5 py-0.5 rounded-lg bg-white text-emerald-700 font-extrabold hover:bg-emerald-50 transition-colors shrink-0"
           >
