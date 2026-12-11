@@ -259,7 +259,7 @@ export default function Layout({ children }: LayoutProps) {
               </button>
 
               {/* Emergency Alert Notification Bell (Desktop only; in mobile devices it appears in the dropdown menu) */}
-              {currentDonor && isNotificationsSupported && (
+              {isNotificationsSupported && currentDonor && (
                 <button
                   onClick={toggleNotifications}
                   className={`hidden lg:flex relative w-9 h-9 xl:w-9.5 xl:h-9.5 items-center justify-center rounded-xl transition-all duration-200 border shadow-xs cursor-pointer group active:scale-95 ${isNotificationsEnabled
@@ -278,16 +278,6 @@ export default function Layout({ children }: LayoutProps) {
                   )}
                 </button>
               )}
-
-              {/* Share to Stories Button */}
-              <button
-                onClick={() => setShowShareModal(true)}
-                className="w-9 h-9 sm:w-10 sm:h-10 lg:w-9 lg:h-9 xl:w-9.5 xl:h-9.5 rounded-xl flex items-center justify-center text-slate-500 hover:text-rose-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:text-rose-400 dark:hover:bg-zinc-900 transition-all duration-200 border border-slate-200/50 dark:border-zinc-800/50 shadow-xs cursor-pointer group active:scale-95 shrink-0"
-                aria-label="Share to Stories"
-                title={language === 'bn' ? 'স্টোরিতে শেয়ার করুন' : 'Share to Stories'}
-              >
-                <Share2 className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-4 lg:h-4 group-hover:scale-110 transition-transform" />
-              </button>
 
               {/* Theme Toggle (Dark Mode / Light Mode Switch) */}
               <button
@@ -477,7 +467,7 @@ export default function Layout({ children }: LayoutProps) {
               )}
 
               {/* Notification toggle in mobile menu */}
-              {currentDonor && isNotificationsSupported && (
+              {isNotificationsSupported && currentDonor && (
                 <button
                   onClick={() => {
                     toggleNotifications();
@@ -503,6 +493,19 @@ export default function Layout({ children }: LayoutProps) {
                   </span>
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setShowShareModal(true);
+                }}
+                tabIndex={mobileMenuOpen ? 0 : -1}
+                className="mobile-nav-item w-full text-left flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-600 hover:text-rose-500 dark:text-zinc-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors duration-200 cursor-pointer"
+              >
+                <Share2 className="w-5 h-5 text-rose-500" />
+                <span>{language === 'bn' ? 'স্টোরিতে শেয়ার করুন' : 'Share to Stories'}</span>
+              </button>
             </div>
           </div>
         </div>
@@ -564,6 +567,15 @@ export default function Layout({ children }: LayoutProps) {
               >
                 {t('appInstallNav')}
               </Link>
+              <span className="hidden md:inline text-slate-300 dark:text-zinc-700">|</span>
+              <button
+                type="button"
+                onClick={() => setShowShareModal(true)}
+                className="hidden md:inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-600 hover:text-rose-500 dark:text-rose-400 dark:hover:text-rose-300 transition-colors cursor-pointer"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>{language === 'bn' ? 'শেয়ার করুন' : 'Share'}</span>
+              </button>
             </div>
             <span className="text-[10px] sm:text-xs text-slate-500 dark:text-zinc-400 font-semibold tracking-wide">
               A Humanitarian Initiative by <a href="https://daruntech.com" target="_blank" rel="noopener noreferrer" className="font-extrabold text-purple-600 dark:text-purple-400 hover:underline">Darun Tech Private Limited</a>

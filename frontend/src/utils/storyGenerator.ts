@@ -111,11 +111,11 @@ export async function generateStoryImage(options: StoryOptions): Promise<Generat
   ctx.fillText('Sylhet Emergency Blood Network', logoImg ? padX + 135 : padX, 222);
 
   // 3. Center Content Card
-  const cardY = 340;
-  const cardH = 1100;
+  const cardY = 310;
+  const cardH = 1170;
   ctx.save();
-  ctx.fillStyle = 'rgba(24, 24, 27, 0.72)';
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.fillStyle = 'rgba(24, 24, 27, 0.82)';
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(padX, cardY, width - padX * 2, cardH, 48);
@@ -123,64 +123,97 @@ export async function generateStoryImage(options: StoryOptions): Promise<Generat
   ctx.stroke();
   ctx.restore();
 
-  // Featured Image (if provided)
-  let textStartY = cardY + 110;
+  // Top Hero Banner inside Card
+  const bannerX = padX + 40;
+  const bannerY = cardY + 40;
+  const bannerW = width - padX * 2 - 80;
+  const bannerH = 320;
+  ctx.save();
+  const bannerGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
+  bannerGrad.addColorStop(0, '#dc2626');
+  bannerGrad.addColorStop(0.55, '#e11d48');
+  bannerGrad.addColorStop(1, '#9f1239');
+  ctx.fillStyle = bannerGrad;
+  ctx.beginPath();
+  ctx.roundRect(bannerX, bannerY, bannerW, bannerH, 36);
+  ctx.fill();
+
+  // Banner decorative circle
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+  ctx.beginPath();
+  ctx.arc(bannerX + bannerW - 70, bannerY + 70, 110, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Banner Text
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.font = '800 24px system-ui, -apple-system, sans-serif';
+  ctx.fillText('🩸 EMPOWERING SYLHET COMMUNITY', bannerX + 44, bannerY + 90);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 48px system-ui, -apple-system, sans-serif';
+  ctx.fillText('Every Blood Donor', bannerX + 44, bannerY + 175);
+  ctx.fillText('is a Lifesaver', bannerX + 44, bannerY + 235);
+  ctx.restore();
+
+  let textStartY = bannerY + bannerH + 85;
   if (options.featuredImage) {
     const featImg = await loadImage(options.featuredImage);
     if (featImg) {
-      const imgW = width - padX * 2 - 100;
-      const imgH = 380;
-      const imgX = padX + 50;
-      const imgY = cardY + 60;
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(imgX, imgY, imgW, imgH, 32);
+      ctx.roundRect(bannerX, bannerY, bannerW, bannerH, 36);
       ctx.clip();
-      ctx.drawImage(featImg, imgX, imgY, imgW, imgH);
+      ctx.drawImage(featImg, bannerX, bannerY, bannerW, bannerH);
       ctx.restore();
-      textStartY = imgY + imgH + 85;
     }
   }
 
-  // Badge Pill
-  ctx.save();
-  ctx.fillStyle = 'rgba(239, 68, 68, 0.2)';
-  ctx.strokeStyle = 'rgba(248, 113, 113, 0.5)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(padX + 55, textStartY - 42, 320, 56, 28);
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#fca5a5';
-  ctx.font = '800 24px system-ui, -apple-system, sans-serif';
-  ctx.fillText('🩸 SAVE A LIFE TODAY', padX + 82, textStartY - 6);
-  ctx.restore();
-
   // Page Title
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 56px system-ui, -apple-system, sans-serif';
+  ctx.font = '900 52px system-ui, -apple-system, sans-serif';
   const afterTitleY = wrapText(
     ctx,
     options.title || 'Darun Donors — Blood Donation Platform',
     padX + 55,
-    textStartY + 80,
+    textStartY,
     width - padX * 2 - 110,
-    72,
+    68,
     4
   );
 
   // Page Description
   ctx.fillStyle = '#d4d4d8';
-  ctx.font = '500 34px system-ui, -apple-system, sans-serif';
-  wrapText(
+  ctx.font = '500 32px system-ui, -apple-system, sans-serif';
+  const afterDescY = wrapText(
     ctx,
     options.description || 'Connect with verified voluntary blood donors across Sylhet.',
     padX + 55,
-    afterTitleY + 36,
+    afterTitleY + 28,
     width - padX * 2 - 110,
-    48,
-    5
+    46,
+    4
   );
+
+  // 3 Highlight Pills at bottom of card
+  const pills = ['24/7 Emergency', 'Verified Donors', 'Sylhet Network'];
+  const pillY = Math.max(afterDescY + 45, cardY + cardH - 120);
+  let pillX = padX + 55;
+  ctx.font = '700 22px system-ui, -apple-system, sans-serif';
+  for (const label of pills) {
+    const pw = ctx.measureText(label).width + 44;
+    ctx.save();
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+    ctx.strokeStyle = 'rgba(248, 113, 113, 0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(pillX, pillY, pw, 52, 26);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fecaca';
+    ctx.fillText(label, pillX + 22, pillY + 34);
+    ctx.restore();
+    pillX += pw + 18;
+  }
 
   // 4. Bottom URL & Call-to-Action Pill
   const footerY = 1560;
