@@ -566,6 +566,17 @@ export const dbService = {
     return { success: !res.error, error: res.error };
   },
 
+  async editSupportMessage(msgId: string, message: string, adminUsername?: string, adminPassword?: string): Promise<{ success: boolean; error: any }> {
+    if (isDemoMode) {
+      return { success: true, error: null };
+    }
+    const res = await apiRequest(`/support/messages/${encodeURIComponent(msgId)}/edit`, {
+      method: 'POST',
+      body: JSON.stringify({ message, adminUsername, adminPassword }),
+    });
+    return { success: !res.error, error: res.error };
+  },
+
   // ==========================================
   // DELETED USERS & DELETED EMERGENCIES AUDITING
   // ==========================================

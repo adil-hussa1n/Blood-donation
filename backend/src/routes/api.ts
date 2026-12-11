@@ -50,6 +50,7 @@ import {
   replySupportRequest,
   getTicketMessages,
   addUserTicketMessage,
+  editTicketMessage,
 } from '../controllers/supportController.js';
 import {
   getVapidPublicKey,
@@ -143,6 +144,7 @@ router.get('/support/my', getMySupportRequests);
 router.post('/support/:id/reply', requireAdmin, replySupportRequest);
 router.get('/support/:id/messages', getTicketMessages);
 router.post('/support/:id/messages', addUserTicketMessage);
+router.post('/support/messages/:msgId/edit', requireAdmin, editTicketMessage);
 
 // Donor Card Configuration & Sponsorship Offers (Public view + Admin management)
 router.get('/donor-card/config', getDonorCardConfig);

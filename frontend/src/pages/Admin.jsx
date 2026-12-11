@@ -166,6 +166,39 @@ export default function Admin() {
   const [supportRequests, setSupportRequests] = useState([]);
   const [replyInputs, setReplyInputs] = useState({});
   const [replyingId, setReplyingId] = useState(null);
+  const [openChatTicketId, setOpenChatTicketId] = useState(null);
+  const [adminTicketMessages, setAdminTicketMessages] = useState({});
+  const [editingMsgId, setEditingMsgId] = useState(null);
+  const [editingMsgText, setEditingMsgText] = useState('');
+
+  const loadAdminTicketMessages = async (ticketId) => {
+    if (!ticketId) return;
+    const res = await dbService.getTicketMessages(ticketId);
+    setAdminTicketMessages((prev) => ({ ...prev, [ticketId]: res.data || [] }));
+  };
+
+  useEffect(() => {
+    if (!openChatTicketId) return;
+    loadAdminTicketMessages(openChatTicketId);
+    const interval = setInterval(() => {
+      loadAdminTicketMessages(openChatTicketId);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [openChatTicketId]);
+
+  const handleEditSupportMessage = async (msgId, ticketId) => {
+    const text = editingMsgText.trim();
+    if (!text) return;
+    const res = await dbService.editSupportMessage(msgId, text);
+    if (res.success) {
+      setEditingMsgId(null);
+      setEditingMsgText('');
+      loadAdminTicketMessages(ticketId);
+      showToast('Message updated!', 'success');
+    } else {
+      showToast(res.error?.message || 'Failed to update message', 'error');
+    }
+  };
 
   const handleSendSupportReply = async (reqId) => {
     const text = (replyInputs[reqId] || '').trim();
@@ -180,6 +213,8 @@ export default function Admin() {
             r.id === reqId ? { ...r, admin_reply: text, replied_at: new Date().toISOString(), replied_by: 'Admin' } : r
           )
         );
+        setOpenChatTicketId(reqId);
+        loadAdminTicketMessages(reqId);
         showToast(language === 'bn' ? 'উত্তর পাঠানো হয়েছে!' : 'Reply sent to user!', 'success');
       } else {
         showToast(res.error?.message || 'Failed to send reply', 'error');
@@ -2558,19 +2593,83 @@ export default function Admin() {
                               <span className="text-slate-400 dark:text-zinc-650">—</span>
                             )}
                           </td>
-                          <td className="p-4 max-w-xs" title={req.message}>
+                          <td className="p-4 max-w-sm" title={req.message}>
                             <p className="text-xs leading-relaxed">{req.message}</p>
-                            {req.admin_reply && (
-                              <div className="mt-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
-                                <span className="font-bold">Admin Reply:</span> {req.admin_reply}
+                            <button
+                              type="button"
+                              onClick={() => setOpenChatTicketId(openChatTicketId === req.id ? null : req.id)}
+                              className="mt-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                            >
+                              {openChatTicketId === req.id ? 'Hide Chat Thread' : 'View Chat Thread'}
+                            </button>
+
+                            {openChatTicketId === req.id && (
+                              <div className="mt-2 space-y-1.5 max-h-56 overflow-y-auto p-2 rounded-xl bg-slate-50 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800">
+                                {(adminTicketMessages[req.id] || []).length === 0 ? (
+                                  <p className="text-[11px] text-slate-400 text-center py-2">No follow-up messages yet.</p>
+                                ) : (
+                                  (adminTicketMessages[req.id] || []).map((m) => (
+                                    <div
+                                      key={m.id}
+                                      className={`p-2 rounded-lg text-xs border ${
+                                        m.sender_role === 'admin'
+                                          ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-800 dark:text-emerald-300'
+                                          : 'bg-blue-500/10 border-blue-500/20 text-slate-800 dark:text-zinc-200'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold mb-0.5">
+                                        <span>{m.sender_role === 'admin' ? 'Admin' : req.name}</span>
+                                        {m.sender_role === 'admin' && editingMsgId !== m.id && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setEditingMsgId(m.id);
+                                              setEditingMsgText(m.message);
+                                            }}
+                                            className="text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                                          >
+                                            Edit
+                                          </button>
+                                        )}
+                                      </div>
+                                      {editingMsgId === m.id ? (
+                                        <div className="flex items-center gap-1 mt-1">
+                                          <input
+                                            type="text"
+                                            value={editingMsgText}
+                                            onChange={(e) => setEditingMsgText(e.target.value)}
+                                            className="flex-1 px-2 py-1 rounded border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
+                                          />
+                                          <button
+                                            type="button"
+                                            onClick={() => handleEditSupportMessage(m.id, req.id)}
+                                            className="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
+                                          >
+                                            Save
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => setEditingMsgId(null)}
+                                            className="px-2 py-1 rounded bg-slate-200 dark:bg-zinc-700 text-[10px] font-bold cursor-pointer"
+                                          >
+                                            Cancel
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        <p>{m.message}</p>
+                                      )}
+                                    </div>
+                                  ))
+                                )}
                               </div>
                             )}
+
                             <div className="mt-2 flex items-center gap-1.5">
                               <input
                                 type="text"
                                 value={replyInputs[req.id] || ''}
                                 onChange={(e) => setReplyInputs((prev) => ({ ...prev, [req.id]: e.target.value }))}
-                                placeholder={req.admin_reply ? 'Update reply...' : 'Write a reply...'}
+                                placeholder="Write a reply..."
                                 className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none focus:border-blue-500"
                               />
                               <button

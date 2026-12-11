@@ -105,3 +105,22 @@ export async function addUserTicketMessage(req: Request, res: Response): Promise
     res.status(500).json({ success: false, error: { message: error.message } });
   }
 }
+
+export async function editTicketMessage(req: Request, res: Response): Promise<void> {
+  const { msgId } = req.params;
+  const { message } = req.body;
+  if (!message || !String(message).trim()) {
+    res.status(400).json({ success: false, error: { message: 'Message is required' } });
+    return;
+  }
+
+  try {
+    await pool.query(
+      `UPDATE support_messages SET message = ? WHERE id = ?`,
+      [String(message).trim(), msgId]
+    );
+    res.json({ success: true, error: null });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: { message: error.message } });
+  }
+}
