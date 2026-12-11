@@ -659,17 +659,6 @@ export default function Emergency() {
                     {isNotificationsEnabled ? (t('alertsActiveButton') || 'Alerts Active') : (t('enableAlertsButton') || 'Enable Alerts')}
                   </span>
                 </button>
-
-                {isNotificationsEnabled && (
-                  <button
-                    type="button"
-                    onClick={testNotification}
-                    className="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-2xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 transition-colors border border-slate-200/60 dark:border-zinc-700/60 cursor-pointer shadow-xs"
-                    title={t('testAlertButton') || 'Send Test Notification'}
-                  >
-                    <span>{t('testAlertButton') || 'Test'}</span>
-                  </button>
-                )}
               </div>
             )}
 

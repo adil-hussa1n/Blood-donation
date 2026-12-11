@@ -319,6 +319,7 @@ export default function Register() {
   // Profile Edit fields
   const [editName, setEditName] = useState('');
   const [editArea, setEditArea] = useState('');
+  const [areaDropdownOpen, setAreaDropdownOpen] = useState(false);
   const [editOccupation, setEditOccupation] = useState('other');
   const [editInstitute, setEditInstitute] = useState('');
   const [editStudentId, setEditStudentId] = useState('');
@@ -1874,70 +1875,109 @@ export default function Register() {
                         />
                       </div>
 
-                      <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">
-                          {t('areaLabel')}
+                      <div className="space-y-1.5 relative z-40">
+                        <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-blue-500" />
+                          <span>{t('areaLabel')}</span>
                         </label>
-                        <select
-                          value={editArea}
-                          onChange={(e) => {
-                            isFormDirtyRef.current = true;
-                            setEditArea(e.target.value);
-                          }}
-                          className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white cursor-pointer font-medium shadow-xs"
-                        >
-                          {DISTRICT_AREAS.map((district) => (
-                            <optgroup
-                              key={district.id}
-                              label={`📍 ${language === 'bn' ? district.nameBn : district.name}`}
-                              className={district.color.optGroupClass}
-                            >
-                              {district.upazilas.map((a) => (
-                                <option key={a} value={a} className="text-slate-800 dark:text-zinc-200 font-normal">
-                                  {getAreaLabel(a, t)}
-                                </option>
-                              ))}
-                            </optgroup>
-                          ))}
-                        </select>
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setAreaDropdownOpen((prev) => !prev)}
+                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 text-sm text-left flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:text-white cursor-pointer font-medium shadow-xs transition-all"
+                          >
+                            <span className="truncate">{editArea ? getAreaLabel(editArea, t) : t('selectArea')}</span>
+                            <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${areaDropdownOpen ? 'rotate-180' : ''}`} />
+                          </button>
+
+                          {areaDropdownOpen && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-40"
+                                onClick={() => setAreaDropdownOpen(false)}
+                              />
+                              <div className="absolute left-0 right-0 mt-1.5 z-50 max-h-64 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl p-1.5 space-y-2 animate-fade-in">
+                                {DISTRICT_AREAS.map((district) => (
+                                  <div key={district.id} className="space-y-0.5">
+                                    <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 flex items-center gap-1.5">
+                                      <span>📍</span>
+                                      <span>{language === 'bn' ? district.nameBn : district.name}</span>
+                                    </div>
+                                    {district.upazilas.map((a) => {
+                                      const selected = editArea === a;
+                                      return (
+                                        <button
+                                          key={a}
+                                          type="button"
+                                          onClick={() => {
+                                            isFormDirtyRef.current = true;
+                                            setEditArea(a);
+                                            setAreaDropdownOpen(false);
+                                          }}
+                                          className={`w-full px-3 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                            selected
+                                              ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-bold'
+                                              : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                                          }`}
+                                        >
+                                          <span className="truncate">{getAreaLabel(a, t)}</span>
+                                          {selected && <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
                       </div>
 
                       {/* Occupation in Profile Edit */}
-                      <div className="space-y-1.5 sm:col-span-2 xl:col-span-1 2xl:col-span-2">
+                      <div className="space-y-2 sm:col-span-2 xl:col-span-1 2xl:col-span-2">
                         <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
                           <GraduationCap className="w-3.5 h-3.5 text-indigo-500" />
                           <span>{t('occupationLabel')}</span>
                         </label>
-                        <div className="relative">
-                          <select
-                            value={editOccupation}
-                            onChange={(e) => {
-                              isFormDirtyRef.current = true;
-                              const val = e.target.value;
-                              setEditOccupation(val);
-                              if (val === 'other') {
-                                setEditInstitute('');
-                                setEditStudentId('');
-                              }
-                            }}
-                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/40 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:text-white cursor-pointer font-medium shadow-xs transition-all appearance-none"
-                          >
-                            <option value="other">👤 {t('occupationGeneral')}</option>
-                            <option value="student">🎓 {t('occupationStudent')}</option>
-                            <option value="teacher">👨‍🏫 {t('occupationTeacher')}</option>
-                            <option value="doctor">🩺 {t('occupationDoctor')}</option>
-                            <option value="management">💼 {t('occupationManagement')}</option>
-                            <option value="staff">👔 {t('occupationStaff')}</option>
-                          </select>
-                          <div className="absolute inset-y-0 right-0 flex items-center px-3.5 pointer-events-none text-slate-400">
-                            <Sliders className="w-4 h-4" />
-                          </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                          {[
+                            { value: 'other', icon: '👤', label: t('occupationGeneral') },
+                            { value: 'student', icon: '🎓', label: t('occupationStudent') },
+                            { value: 'teacher', icon: '👨‍🏫', label: t('occupationTeacher') },
+                            { value: 'doctor', icon: '🩺', label: t('occupationDoctor') },
+                            { value: 'management', icon: '💼', label: t('occupationManagement') },
+                            { value: 'staff', icon: '👔', label: t('occupationStaff') },
+                          ].map((role) => {
+                            const isSelected = (editOccupation || 'other') === role.value;
+                            return (
+                              <button
+                                key={role.value}
+                                type="button"
+                                onClick={() => {
+                                  isFormDirtyRef.current = true;
+                                  setEditOccupation(role.value);
+                                  if (role.value === 'other') {
+                                    setEditInstitute('');
+                                    setEditStudentId('');
+                                  }
+                                }}
+                                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition-all duration-200 cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 text-indigo-700 dark:text-indigo-300 shadow-xs ring-1 ring-indigo-500/30'
+                                    : 'bg-white/60 dark:bg-zinc-900/60 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-slate-300 dark:hover:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800/60'
+                                }`}
+                              >
+                                <span className="text-base leading-none shrink-0">{role.icon}</span>
+                                <span className="truncate">{role.label}</span>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
 
                       {/* Institute & ID in Profile Edit */}
                       {editOccupation && editOccupation !== 'other' && (
-                        <div className="space-y-3 sm:col-span-2 xl:col-span-1 2xl:col-span-2 p-3.5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-800/40 animate-fade-in">
+                        <div className="relative z-30 space-y-3 sm:col-span-2 xl:col-span-1 2xl:col-span-2 p-3.5 rounded-2xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-800/40 animate-fade-in">
                           <div className="space-y-1">
                             <label className="text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider block">
                               {t('instituteLabel')}

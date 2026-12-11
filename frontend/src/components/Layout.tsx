@@ -50,6 +50,8 @@ export default function Layout({ children }: LayoutProps) {
   });
   const browserInfo = React.useMemo(() => detectInAppBrowser(), []);
 
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
   const headerRef = React.useRef<HTMLElement | null>(null);
 
   const toggleMobileMenu = () => {
@@ -251,7 +253,7 @@ export default function Layout({ children }: LayoutProps) {
               </button>
 
               {/* Emergency Alert Notification Bell (Desktop only; in mobile devices it appears in the dropdown menu) */}
-              {isNotificationsSupported && (
+              {currentDonor && isNotificationsSupported && (
                 <button
                   onClick={toggleNotifications}
                   className={`hidden lg:flex relative w-9 h-9 xl:w-9.5 xl:h-9.5 items-center justify-center rounded-xl transition-all duration-200 border shadow-xs cursor-pointer group active:scale-95 ${isNotificationsEnabled
@@ -295,7 +297,16 @@ export default function Layout({ children }: LayoutProps) {
                   className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold transition-all shadow-sm group"
                   title="View your donor profile"
                 >
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  {currentDonor.avatar_url && !isDefaultLetterAvatar(currentDonor.avatar_url) ? (
+                    <img
+                      src={currentDonor.avatar_url}
+                      alt={currentDonor.name || 'Donor'}
+                      referrerPolicy="no-referrer"
+                      className="w-5 h-5 rounded-full object-cover border border-emerald-500/40 shrink-0"
+                    />
+                  ) : (
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  )}
                   <span className="max-w-[110px] truncate">{currentDonor.name || currentDonor.phone}</span>
                   {currentDonor.blood_group && (
                     <span className="px-1.5 py-0.2 rounded-md bg-red-600 text-white font-black text-[10px] shadow-xs">
@@ -392,15 +403,7 @@ export default function Layout({ children }: LayoutProps) {
                       <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-red-500 transition-transform group-hover:translate-x-0.5 shrink-0" />
                     </Link>
                     <button
-                      onClick={() => {
-                        const confirmMsg = language === 'bn'
-                          ? 'আপনি কি নিশ্চিত যে আপনি লগআউট করতে চান?'
-                          : 'Are you sure you want to log out?';
-                        if (window.confirm(confirmMsg)) {
-                          logoutDonor();
-                          setMobileMenuOpen(false);
-                        }
-                      }}
+                      onClick={() => setShowLogoutConfirm(true)}
                       title={t('signOutLabel') || 'Sign Out'}
                       aria-label="Log out donor"
                       className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors shrink-0 cursor-pointer"
@@ -460,7 +463,7 @@ export default function Layout({ children }: LayoutProps) {
               )}
 
               {/* Notification toggle in mobile menu */}
-              {isNotificationsSupported && (
+              {currentDonor && isNotificationsSupported && (
                 <button
                   onClick={() => {
                     toggleNotifications();
@@ -585,6 +588,54 @@ export default function Layout({ children }: LayoutProps) {
         </div>
       </footer>
       <DonorWarningAlertModal />
+      {showLogoutConfirm && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-2xl p-6 space-y-5 animate-scale-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-red-500/10 dark:bg-red-500/15 border border-red-500/20 flex items-center justify-center text-red-600 dark:text-red-400">
+                <LogOut className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  {language === 'bn' ? 'লগআউট নিশ্চিত করুন' : 'Confirm Sign Out'}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed">
+                  {language === 'bn'
+                    ? 'আপনি কি নিশ্চিত যে আপনি আপনার ডোনার অ্যাকাউন্ট থেকে লগআউট করতে চান?'
+                    : 'Are you sure you want to log out of your donor account?'}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                {language === 'bn' ? 'বাতিল করুন' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLogoutConfirm(false);
+                  logoutDonor();
+                  setMobileMenuOpen(false);
+                }}
+                className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-red-500/20 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                {language === 'bn' ? 'লগআউট' : 'Log Out'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <InAppBrowserModal
         isOpen={showIabModal}
         onClose={() => setShowIabModal(false)}
