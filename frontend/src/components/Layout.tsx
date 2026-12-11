@@ -351,7 +351,7 @@ export default function Layout({ children }: LayoutProps) {
 
         {/* Mobile Navigation */}
         <div
-          className={`lg:hidden mobile-nav-shell ${mobileMenuOpen ? 'mobile-nav-shell--open' : ''}`}
+          className={`lg:hidden mobile-nav-shell rounded-b-3xl overflow-hidden ${mobileMenuOpen ? 'mobile-nav-shell--open' : ''}`}
           aria-hidden={!mobileMenuOpen}
         >
           <div className="mobile-nav-dropdown">
@@ -502,7 +502,7 @@ export default function Layout({ children }: LayoutProps) {
                     setShowShareModal(true);
                   }}
                   tabIndex={mobileMenuOpen ? 0 : -1}
-                  className={`mobile-nav-item flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-rose-500/10 to-red-500/10 hover:from-rose-500/20 hover:to-red-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 transition-all duration-200 cursor-pointer ${
+                  className={`mobile-nav-item flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 transition-all duration-200 cursor-pointer ${
                     !(isNotificationsSupported && currentDonor) ? 'col-span-2' : ''
                   }`}
                 >
