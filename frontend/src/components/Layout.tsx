@@ -605,6 +605,14 @@ export default function Layout({ children }: LayoutProps) {
           >
             {language === 'bn' ? 'উত্তর দেখুন →' : 'View Reply →'}
           </Link>
+          <button
+            type="button"
+            onClick={clearUnreadSupportReply}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-md hover:bg-white/20 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 

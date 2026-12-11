@@ -1702,9 +1702,20 @@ export const AppProvider = ({ children }) => {
   }, [toast]);
 
   const [accountStatusAlert, setAccountStatusAlert] = useState<'suspended' | 'reactivated' | null>(null);
-  const [hasUnreadSupportReply, setHasUnreadSupportReply] = useState(false);
+  const [hasUnreadSupportReply, setHasUnreadSupportReply] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bb_unread_support_reply') === 'true';
+    } catch {
+      return false;
+    }
+  });
 
-  const clearUnreadSupportReply = () => setHasUnreadSupportReply(false);
+  const clearUnreadSupportReply = () => {
+    try {
+      localStorage.removeItem('bb_unread_support_reply');
+    } catch {}
+    setHasUnreadSupportReply(false);
+  };
 
   const dismissAccountStatusAlert = () => {
     const wasSuspended = accountStatusAlert === 'suspended';
@@ -1905,6 +1916,7 @@ export const AppProvider = ({ children }) => {
             localStorage.setItem('bb_last_support_reply_at', latestReply.replied_at);
           } else if (new Date(latestReply.replied_at).getTime() > new Date(lastSeen).getTime()) {
             localStorage.setItem('bb_last_support_reply_at', latestReply.replied_at);
+            localStorage.setItem('bb_unread_support_reply', 'true');
             setHasUnreadSupportReply(true);
             showToast(
               language === 'bn'
