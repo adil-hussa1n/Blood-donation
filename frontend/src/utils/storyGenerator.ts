@@ -156,16 +156,21 @@ export async function generateStoryImage(options: StoryOptions): Promise<Generat
   ctx.restore();
 
   let textStartY = bannerY + bannerH + 85;
-  if (options.featuredImage) {
-    const featImg = await loadImage(options.featuredImage);
-    if (featImg) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(bannerX, bannerY, bannerW, bannerH, 36);
-      ctx.clip();
-      ctx.drawImage(featImg, bannerX, bannerY, bannerW, bannerH);
-      ctx.restore();
-    }
+  const bannerSrc = options.featuredImage || '/banner.png';
+  const featImg = await loadImage(bannerSrc);
+  if (featImg) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(bannerX, bannerY, bannerW, bannerH, 36);
+    ctx.clip();
+    // Cover-fit the banner image cleanly
+    const scale = Math.max(bannerW / featImg.width, bannerH / featImg.height);
+    const drawW = featImg.width * scale;
+    const drawH = featImg.height * scale;
+    const drawX = bannerX + (bannerW - drawW) / 2;
+    const drawY = bannerY + (bannerH - drawH) / 2;
+    ctx.drawImage(featImg, drawX, drawY, drawW, drawH);
+    ctx.restore();
   }
 
   // Page Title
