@@ -4,14 +4,33 @@ import { useApp } from '../context/AppContext';
 import { dbService } from '../services/db';
 
 export default function Support() {
-  const { language, t } = useApp();
+  const { language, t, currentDonor } = useApp();
   const [activeTab, setActiveTab] = useState('support'); // 'support' or 'problem'
   
   // Form fields
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(currentDonor?.name || '');
+  const [phone, setPhone] = useState(currentDonor?.phone || '');
   const [message, setMessage] = useState('');
   const [issueType, setIssueType] = useState('bug_report');
+  const [myTickets, setMyTickets] = useState([]);
+  const [ticketsLoading, setTicketsLoading] = useState(false);
+
+  const loadMyTickets = async (targetPhone) => {
+    const cleanPhone = (targetPhone || '').trim();
+    if (!cleanPhone) return;
+    setTicketsLoading(true);
+    const res = await dbService.getMySupportRequests(cleanPhone);
+    setMyTickets(res.data || []);
+    setTicketsLoading(false);
+  };
+
+  useEffect(() => {
+    if (currentDonor?.phone) {
+      setPhone((prev) => prev || currentDonor.phone);
+      setName((prev) => prev || currentDonor.name || '');
+      loadMyTickets(currentDonor.phone);
+    }
+  }, [currentDonor?.phone]);
 
   const [formLoading, setFormLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -251,6 +270,68 @@ export default function Support() {
           </button>
         </form>
       </div>
+
+      {/* User's Submitted Support Messages & Admin Replies */}
+      {(currentDonor?.phone || myTickets.length > 0) && (
+        <div className="glass-panel rounded-3xl p-6 sm:p-8 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <MessageSquare className="w-5 h-5 text-blue-500" />
+              <span>{language === 'bn' ? 'আমার সাপোর্ট মেসেজ ও উত্তর' : 'My Support Messages & Replies'}</span>
+            </h2>
+            <button
+              type="button"
+              onClick={() => loadMyTickets(currentDonor?.phone || phone)}
+              className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+            >
+              {ticketsLoading ? '...' : (language === 'bn' ? 'রিফ্রেশ' : 'Refresh')}
+            </button>
+          </div>
+
+          {myTickets.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-zinc-400 py-4 text-center">
+              {language === 'bn' ? 'আপনার কোনো সাপোর্ট মেসেজ পাওয়া যায়নি।' : 'No support messages found for your account yet.'}
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {myTickets.map((ticket) => (
+                <div key={ticket.id} className="p-4 rounded-2xl bg-slate-50/80 dark:bg-zinc-900/60 border border-slate-200/70 dark:border-zinc-800 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                      ticket.type === 'problem'
+                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                    }`}>
+                      {ticket.type === 'problem' ? 'Problem' : 'Support'}
+                    </span>
+                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
+                      ticket.admin_reply
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
+                    }`}>
+                      {ticket.admin_reply ? (language === 'bn' ? 'উত্তর দেওয়া হয়েছে' : 'Replied') : (language === 'bn' ? 'অপেক্ষমাণ' : 'Pending')}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-200 leading-relaxed">
+                    {ticket.message}
+                  </p>
+                  {ticket.admin_reply && (
+                    <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300 space-y-1">
+                      <div className="font-bold flex items-center justify-between text-[11px]">
+                        <span>{language === 'bn' ? 'অ্যাডমিনের উত্তর:' : 'Admin Reply:'}</span>
+                        {ticket.replied_at && (
+                          <span className="opacity-75 font-normal">{new Date(ticket.replied_at).toLocaleString()}</span>
+                        )}
+                      </div>
+                      <p>{ticket.admin_reply}</p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

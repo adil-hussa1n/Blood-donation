@@ -1821,6 +1821,65 @@ export const AppProvider = ({ children }) => {
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Automatically log out donor or admin immediately when their JWT session expires
+  useEffect(() => {
+    const isJwtExpired = (token?: string | null): boolean => {
+      if (!token || typeof token !== 'string') return false;
+      const parts = token.split('.');
+      if (parts.length !== 3) return false;
+      try {
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(base64));
+        if (typeof payload?.exp === 'number') {
+          return payload.exp * 1000 <= Date.now();
+        }
+      } catch {
+        return false;
+      }
+      return false;
+    };
+
+    const checkSessionExpiration = () => {
+      try {
+        const donorCached = appStorage.getItem('bb_donor_session') || localStorage.getItem('bb_donor_session');
+        if (donorCached) {
+          const parsed = JSON.parse(donorCached);
+          if (parsed?.token && isJwtExpired(parsed.token)) {
+            appStorage.removeItem('bb_donor_session');
+            localStorage.removeItem('bb_donor_session');
+            setCurrentDonorState(null);
+            window.dispatchEvent(new Event('bb_donor_session_updated'));
+            showToast(
+              localStorage.getItem('language') === 'bn'
+                ? 'আপনার সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার সাইন ইন করুন।'
+                : 'Your session has expired. Please sign in again.',
+              'warning'
+            );
+          }
+        }
+
+        const adminToken = appStorage.getItem('bb_admin_token') || localStorage.getItem('bb_admin_token');
+        if (adminToken && isJwtExpired(adminToken)) {
+          appStorage.removeItem('bb_admin_token');
+          localStorage.removeItem('bb_admin_token');
+          setIsAdmin(false);
+          showToast(
+            localStorage.getItem('language') === 'bn'
+              ? 'অ্যাডমিন সেশনের মেয়াদ শেষ হয়েছে।'
+              : 'Admin session expired. Please sign in again.',
+            'warning'
+          );
+        }
+      } catch {
+        // Ignore storage parse errors
+      }
+    };
+
+    checkSessionExpiration();
+    const expInterval = setInterval(checkSessionExpiration, 30000);
+    return () => clearInterval(expInterval);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Browser Notification State & Handlers
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(() => {
     return getNotificationPermission();

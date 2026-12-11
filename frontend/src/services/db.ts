@@ -517,6 +517,32 @@ export const dbService = {
     return { data: res.data || [], error: res.error };
   },
 
+  async getMySupportRequests(phone: string): Promise<{ data: any[]; error: any }> {
+    if (isDemoMode) {
+      const requests = JSON.parse(localStore.getItem('bb_support_requests') || '[]');
+      return { data: requests.filter((r: any) => r.phone === phone), error: null };
+    }
+    const res = await apiRequest<any[]>(`/support/my?phone=${encodeURIComponent(phone.trim())}`);
+    return { data: res.data || [], error: res.error };
+  },
+
+  async replySupportRequest(id: string, reply: string, adminUsername?: string, adminPassword?: string): Promise<{ success: boolean; error: any }> {
+    if (isDemoMode) {
+      const requests = JSON.parse(localStore.getItem('bb_support_requests') || '[]');
+      const updated = requests.map((r: any) =>
+        r.id === id ? { ...r, admin_reply: reply, replied_at: new Date().toISOString(), replied_by: adminUsername || 'Admin' } : r
+      );
+      localStore.setItem('bb_support_requests', JSON.stringify(updated));
+      return { success: true, error: null };
+    }
+
+    const res = await apiRequest(`/support/${encodeURIComponent(id)}/reply`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reply, replied_by: adminUsername || 'Admin', adminUsername, adminPassword }),
+    });
+    return { success: !res.error, error: res.error };
+  },
+
   // ==========================================
   // DELETED USERS & DELETED EMERGENCIES AUDITING
   // ==========================================

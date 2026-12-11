@@ -202,10 +202,22 @@ export async function initDatabase() {
         phone VARCHAR(20) NOT NULL,
         issue_type VARCHAR(50) NULL,
         message TEXT NOT NULL,
+        admin_reply TEXT NULL,
+        replied_at DATETIME NULL,
+        replied_by VARCHAR(150) NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_support_created (created_at)
       ) ENGINE=InnoDB;
     `);
+
+    // Ensure reply columns exist on existing support_requests tables
+    try {
+      await dbConn.query(`ALTER TABLE support_requests ADD COLUMN IF NOT EXISTS admin_reply TEXT NULL`);
+      await dbConn.query(`ALTER TABLE support_requests ADD COLUMN IF NOT EXISTS replied_at DATETIME NULL`);
+      await dbConn.query(`ALTER TABLE support_requests ADD COLUMN IF NOT EXISTS replied_by VARCHAR(150) NULL`);
+    } catch {
+      // Ignore if columns already exist
+    }
 
     // 7. Rate Limit Logs
     await dbConn.query(`

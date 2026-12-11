@@ -163,6 +163,27 @@ export default function Admin() {
   };
 
   const [supportRequests, setSupportRequests] = useState([]);
+  const [replyInputs, setReplyInputs] = useState({});
+  const [replyingId, setReplyingId] = useState(null);
+
+  const handleSendSupportReply = async (reqId) => {
+    const text = (replyInputs[reqId] || '').trim();
+    if (!text) return;
+    setReplyingId(reqId);
+    const res = await dbService.replySupportRequest(reqId, text, currentAdmin?.name || 'Admin');
+    setReplyingId(null);
+    if (res.success) {
+      setReplyInputs((prev) => ({ ...prev, [reqId]: '' }));
+      setSupportRequests((prev) =>
+        prev.map((r) =>
+          r.id === reqId ? { ...r, admin_reply: text, replied_at: new Date().toISOString(), replied_by: currentAdmin?.name || 'Admin' } : r
+        )
+      );
+      showToast(language === 'bn' ? 'উত্তর পাঠানো হয়েছে!' : 'Reply sent to user!', 'success');
+    } else {
+      showToast(res.error?.message || 'Failed to send reply', 'error');
+    }
+  };
   const [supportLoading, setSupportLoading] = useState(false);
   const [supportError, setSupportError] = useState(null);
 
@@ -2533,8 +2554,30 @@ export default function Admin() {
                               <span className="text-slate-400 dark:text-zinc-650">—</span>
                             )}
                           </td>
-                          <td className="p-4 truncate" title={req.message}>
-                            {req.message}
+                          <td className="p-4 max-w-xs" title={req.message}>
+                            <p className="text-xs leading-relaxed">{req.message}</p>
+                            {req.admin_reply && (
+                              <div className="mt-2 p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
+                                <span className="font-bold">Admin Reply:</span> {req.admin_reply}
+                              </div>
+                            )}
+                            <div className="mt-2 flex items-center gap-1.5">
+                              <input
+                                type="text"
+                                value={replyInputs[req.id] || ''}
+                                onChange={(e) => setReplyInputs((prev) => ({ ...prev, [req.id]: e.target.value }))}
+                                placeholder={req.admin_reply ? 'Update reply...' : 'Write a reply...'}
+                                className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none focus:border-blue-500"
+                              />
+                              <button
+                                type="button"
+                                disabled={replyingId === req.id || !(replyInputs[req.id] || '').trim()}
+                                onClick={() => handleSendSupportReply(req.id)}
+                                className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold cursor-pointer shrink-0"
+                              >
+                                {replyingId === req.id ? '...' : 'Reply'}
+                              </button>
+                            </div>
                           </td>
                           <td className="p-4 text-xs text-slate-400 dark:text-zinc-500">
                             {new Date(req.created_at).toLocaleDateString()}
@@ -2578,6 +2621,30 @@ export default function Admin() {
                       <p className="text-xs text-slate-655 dark:text-zinc-350 bg-slate-50 dark:bg-zinc-900/40 p-2.5 rounded-xl border border-slate-200/20 dark:border-zinc-800/30 leading-normal">
                         {req.message}
                       </p>
+
+                      {req.admin_reply && (
+                        <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-300">
+                          <span className="font-bold">Admin Reply:</span> {req.admin_reply}
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={replyInputs[req.id] || ''}
+                          onChange={(e) => setReplyInputs((prev) => ({ ...prev, [req.id]: e.target.value }))}
+                          placeholder={req.admin_reply ? 'Update reply...' : 'Write a reply...'}
+                          className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none focus:border-blue-500"
+                        />
+                        <button
+                          type="button"
+                          disabled={replyingId === req.id || !(replyInputs[req.id] || '').trim()}
+                          onClick={() => handleSendSupportReply(req.id)}
+                          className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-bold cursor-pointer shrink-0"
+                        >
+                          {replyingId === req.id ? '...' : 'Reply'}
+                        </button>
+                      </div>
 
                       <div className="text-[10px] text-slate-400 dark:text-zinc-500">
                         Received: {new Date(req.created_at).toLocaleString()}
