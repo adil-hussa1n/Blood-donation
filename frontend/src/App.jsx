@@ -120,15 +120,26 @@ const Admin = lazyWithRetry(() => import('./pages/Admin'));
 import Support from './pages/Support';
 const Legal = lazyWithRetry(() => import('./pages/Legal'));
 
-// Lightweight loading fallback for lazy-loaded routes
+// Branded loading fallback for lazy-loaded routes
 function RouteLoader() {
   return (
-    <div className="flex items-center justify-center py-20">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 border-3 border-red-500/30 border-t-red-500 rounded-full animate-spin" />
-        <span className="text-xs font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-wider">
-          Loading...
-        </span>
+    <div className="flex items-center justify-center min-h-[55vh] py-20 animate-fade-in">
+      <div className="flex flex-col items-center gap-4">
+        <div className="relative flex items-center justify-center w-16 h-16">
+          <div className="absolute inset-0 rounded-full bg-red-500/20 animate-ping" />
+          <div className="absolute inset-0 rounded-full border-2 border-red-500/20 border-t-red-600 animate-spin" />
+          <div className="w-11 h-11 rounded-full bg-white dark:bg-zinc-900 shadow-md border border-slate-200/70 dark:border-zinc-800 flex items-center justify-center p-2">
+            <img src="/logo.png" alt="Darun Donors" className="w-full h-full object-contain" />
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span className="text-xs font-black text-slate-800 dark:text-zinc-200 tracking-wide uppercase">
+            Darun Donors
+          </span>
+          <span className="text-[10px] font-semibold text-slate-400 dark:text-zinc-500 tracking-widest uppercase">
+            Loading...
+          </span>
+        </div>
       </div>
     </div>
   );

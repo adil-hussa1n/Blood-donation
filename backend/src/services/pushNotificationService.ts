@@ -112,7 +112,12 @@ export async function broadcastEmergencyPush(emergency: {
   donor_id?: string;
 }) {
   try {
-    const [rows]: any = await pool.query('SELECT * FROM push_subscriptions');
+    const [rows]: any = await pool.query(`
+      SELECT ps.* FROM push_subscriptions ps
+      LEFT JOIN donors d ON ps.donor_id = d.id
+      WHERE ps.donor_id IS NULL
+         OR (d.is_available = 1 AND (d.last_donation_date IS NULL OR DATEDIFF(CURDATE(), d.last_donation_date) >= 90))
+    `);
     if (!rows || rows.length === 0) {
       console.log('ℹ️ No push subscribers registered yet.');
       return;
