@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Download, Copy, Check, Share2, Sparkles, Instagram, Facebook, MessageCircle } from 'lucide-react';
+import { X, Download, Copy, Check, Share2, Sparkles, MessageCircle } from 'lucide-react';
 import { generateStoryImage, GeneratedStory } from '../utils/storyGenerator';
 import { useApp } from '../context/AppContext';
 
@@ -167,7 +167,11 @@ export default function ShareStoriesModal({ isOpen, onClose }: ShareStoriesModal
               onClick={() => handlePlatformShare('Instagram Stories')}
               className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-gradient-to-br from-fuchsia-500/10 to-orange-500/10 hover:from-fuchsia-500/20 hover:to-orange-500/20 border border-fuchsia-500/20 text-slate-800 dark:text-zinc-100 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
             >
-              <Instagram className="w-5 h-5 text-fuchsia-600 dark:text-fuchsia-400" />
+              <svg className="w-5 h-5 text-fuchsia-600 dark:text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+              </svg>
               <span>Instagram</span>
             </button>
 
@@ -177,7 +181,9 @@ export default function ShareStoriesModal({ isOpen, onClose }: ShareStoriesModal
               onClick={() => handlePlatformShare('Facebook Stories')}
               className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 text-slate-800 dark:text-zinc-100 text-[11px] font-bold transition-all cursor-pointer disabled:opacity-50"
             >
-              <Facebook className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              <svg className="w-5 h-5 text-blue-600 dark:text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+              </svg>
               <span>Facebook</span>
             </button>
 
