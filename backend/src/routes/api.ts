@@ -138,7 +138,7 @@ router.post('/donors/warnings/:id/acknowledge', acknowledgeDonorWarning);
 router.post('/support', submitSupportRequest);
 router.get('/support', requireAdmin, getSupportRequests);
 router.get('/support/my', getMySupportRequests);
-router.patch('/support/:id/reply', requireAdmin, replySupportRequest);
+router.post('/support/:id/reply', requireAdmin, replySupportRequest);
 
 // Donor Card Configuration & Sponsorship Offers (Public view + Admin management)
 router.get('/donor-card/config', getDonorCardConfig);

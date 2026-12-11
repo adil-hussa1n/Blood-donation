@@ -537,7 +537,7 @@ export const dbService = {
     }
 
     const res = await apiRequest(`/support/${encodeURIComponent(id)}/reply`, {
-      method: 'PATCH',
+      method: 'POST',
       body: JSON.stringify({ reply, replied_by: adminUsername || 'Admin', adminUsername, adminPassword }),
     });
     return { success: !res.error, error: res.error };
