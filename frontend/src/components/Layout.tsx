@@ -467,45 +467,49 @@ export default function Layout({ children }: LayoutProps) {
               )}
 
               {/* Notification toggle in mobile menu */}
-              {isNotificationsSupported && currentDonor && (
-                <button
-                  onClick={() => {
-                    toggleNotifications();
-                    setMobileMenuOpen(false);
-                  }}
-                  style={{ animationDelay: mobileMenuOpen ? `${100 + (navigation.length + 2) * 45}ms` : '0ms' }}
-                  tabIndex={mobileMenuOpen ? 0 : -1}
-                  className={`mobile-nav-item w-full text-left flex items-center justify-between px-4 py-3 rounded-xl text-base font-medium transition-colors duration-200 cursor-pointer ${isNotificationsEnabled
-                    ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                    : 'text-slate-600 hover:text-red-500 dark:text-zinc-400 dark:hover:text-red-400 hover:bg-slate-100 dark:hover:bg-zinc-900'
-                    }`}
-                >
-                  <div className="flex items-center gap-3">
-                    {isNotificationsEnabled ? (
-                      <BellRing className="w-5 h-5 text-rose-500 animate-bounce" />
-                    ) : (
-                      <BellOff className="w-5 h-5" />
-                    )}
-                    <span>{isNotificationsEnabled ? (t('alertsActiveButton') || 'Alerts Active') : (t('enableAlertsButton') || 'Enable Alerts')}</span>
-                  </div>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${isNotificationsEnabled ? 'bg-rose-500 text-white' : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'}`}>
-                    {isNotificationsEnabled ? 'ON' : 'OFF'}
-                  </span>
-                </button>
-              )}
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                {isNotificationsSupported && currentDonor && (
+                  <button
+                    onClick={() => {
+                      toggleNotifications();
+                      setMobileMenuOpen(false);
+                    }}
+                    style={{ animationDelay: mobileMenuOpen ? `${100 + (navigation.length + 2) * 45}ms` : '0ms' }}
+                    tabIndex={mobileMenuOpen ? 0 : -1}
+                    className={`mobile-nav-item flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-200 cursor-pointer border ${isNotificationsEnabled
+                      ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25 shadow-xs'
+                      : 'bg-slate-50 dark:bg-zinc-900/70 text-slate-600 hover:text-red-500 dark:text-zinc-300 border-slate-200/70 dark:border-zinc-800'
+                      }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      {isNotificationsEnabled ? (
+                        <BellRing className="w-4 h-4 text-rose-500 animate-bell-swing shrink-0" />
+                      ) : (
+                        <BellOff className="w-4 h-4 shrink-0" />
+                      )}
+                      <span className="truncate">{isNotificationsEnabled ? (t('alertsActiveButton') || 'Alerts') : (t('enableAlertsButton') || 'Alerts')}</span>
+                    </div>
+                    <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${isNotificationsEnabled ? 'bg-rose-500 text-white' : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'}`}>
+                      {isNotificationsEnabled ? 'ON' : 'OFF'}
+                    </span>
+                  </button>
+                )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setShowShareModal(true);
-                }}
-                tabIndex={mobileMenuOpen ? 0 : -1}
-                className="mobile-nav-item w-full text-left flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-slate-600 hover:text-rose-500 dark:text-zinc-400 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-zinc-900 transition-colors duration-200 cursor-pointer"
-              >
-                <Share2 className="w-5 h-5 text-rose-500" />
-                <span>{language === 'bn' ? 'স্টোরিতে শেয়ার করুন' : 'Share to Stories'}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setShowShareModal(true);
+                  }}
+                  tabIndex={mobileMenuOpen ? 0 : -1}
+                  className={`mobile-nav-item flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-gradient-to-r from-rose-500/10 to-red-500/10 hover:from-rose-500/20 hover:to-red-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 transition-all duration-200 cursor-pointer ${
+                    !(isNotificationsSupported && currentDonor) ? 'col-span-2' : ''
+                  }`}
+                >
+                  <Share2 className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{language === 'bn' ? 'শেয়ার করুন' : 'Share Story'}</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
