@@ -132,9 +132,9 @@ export default function InstituteAutocomplete({
       {/* Dropdown List */}
       {isOpen && !disabled && (
         <div className="absolute z-[100] left-0 right-auto sm:right-auto w-full min-w-[280px] sm:min-w-[360px] md:min-w-[420px] max-w-[90vw] mt-1.5 max-h-72 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-2xl p-1.5 space-y-1 animate-scale-up">
-          <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
-            <span>Sylhet Regional Institutes ({filteredList.length})</span>
-            <span className="text-red-500 font-bold">Select or type custom</span>
+          <div className="px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-zinc-500 border-b border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5">
+            <span className="whitespace-nowrap">Sylhet Regional Institutes ({filteredList.length})</span>
+            <span className="text-red-500 font-bold whitespace-nowrap">Select or type custom</span>
           </div>
 
           {filteredList.length === 0 ? (

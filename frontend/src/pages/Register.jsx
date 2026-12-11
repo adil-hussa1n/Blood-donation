@@ -320,6 +320,7 @@ export default function Register() {
   const [editName, setEditName] = useState('');
   const [editArea, setEditArea] = useState('');
   const [areaDropdownOpen, setAreaDropdownOpen] = useState(false);
+  const [occupationDropdownOpen, setOccupationDropdownOpen] = useState(false);
   const [editOccupation, setEditOccupation] = useState('other');
   const [editInstitute, setEditInstitute] = useState('');
   const [editStudentId, setEditStudentId] = useState('');
@@ -1176,6 +1177,16 @@ export default function Register() {
                   <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">
                     {t('lastDonationOptional')}
                   </label>
+                  {regLastDonationDate && (
+                    <button
+                      type="button"
+                      onClick={() => setRegLastDonationDate('')}
+                      className="text-[11px] font-bold text-red-600 dark:text-red-400 hover:underline flex items-center gap-0.5 cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                      <span>{language === 'bn' ? 'মুছে ফেলুন' : 'Clear'}</span>
+                    </button>
+                  )}
                 </div>
                 <div className="relative">
                   <input
@@ -1249,24 +1260,36 @@ export default function Register() {
               {/* Availability Toggle Card */}
               <div className="space-y-1.5 flex flex-col justify-start">
                 <div className="min-h-[22px]" />
-                <label className={`flex items-start gap-3 p-3 rounded-xl border transition-all duration-200 cursor-pointer select-none shadow-xs ${
+                <label className={`flex items-center justify-between gap-3 p-3 rounded-2xl border transition-all duration-200 cursor-pointer select-none shadow-xs ${
                   regAvailable
-                    ? 'bg-emerald-50/60 dark:bg-emerald-950/30 border-emerald-500/30'
-                    : 'bg-white/60 dark:bg-zinc-950/40 border-slate-200 dark:border-zinc-800 hover:border-slate-300'
+                    ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-300 dark:border-emerald-800/50'
+                    : 'bg-slate-50/70 dark:bg-zinc-900/50 border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
                 }`}>
-                  <input
-                    type="checkbox"
-                    checked={regAvailable}
-                    onChange={(e) => setRegAvailable(e.target.checked)}
-                    className="mt-0.5 w-5 h-5 rounded-md border-slate-300 text-red-600 focus:ring-red-500 cursor-pointer shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-200 block">
-                      {t('setAvailable')}
-                    </span>
-                    <span className="text-[11px] text-slate-400 dark:text-zinc-500 block leading-tight mt-0.5">
-                      {t('availableDesc')}
-                    </span>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                      regAvailable
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
+                    }`}>
+                      <CheckCircle2 className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-zinc-100 block leading-tight">
+                        {t('setAvailable')}
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-zinc-400 block leading-tight mt-0.5">
+                        {t('availableDesc')}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="relative shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={regAvailable}
+                      onChange={(e) => setRegAvailable(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-slate-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors duration-200 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all after:duration-200 peer-checked:after:translate-x-5" />
                   </div>
                 </label>
               </div>
@@ -1285,24 +1308,24 @@ export default function Register() {
             </div>
 
             {/* Terms & Conditions and Privacy Policy Interactive Toggle */}
-            <div className={`p-4 rounded-2xl border transition-all duration-200 mt-2 ${
+            <div className={`p-3.5 sm:p-4 rounded-2xl border transition-all duration-200 mt-2 ${
               regAgreeTerms
-                ? 'bg-red-50/50 dark:bg-red-950/20 border-red-500/40 shadow-xs'
+                ? 'bg-red-50/60 dark:bg-red-950/20 border-red-300 dark:border-red-800/50 shadow-xs'
                 : 'bg-slate-50/80 dark:bg-zinc-900/60 border-slate-200/80 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
             }`}>
-              <div className="flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  id="reg_agree_terms_cb"
-                  required
-                  checked={regAgreeTerms}
-                  onChange={(e) => setRegAgreeTerms(e.target.checked)}
-                  className="mt-0.5 w-5 h-5 rounded-md border-slate-300 text-red-600 focus:ring-red-500 cursor-pointer shrink-0"
-                />
-                <div className="text-xs leading-relaxed text-slate-700 dark:text-zinc-300 select-none">
-                  <label htmlFor="reg_agree_terms_cb" className="font-semibold cursor-pointer">
-                    {t('agreeToTermsPrefix')}{' '}
-                  </label>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                    regAgreeTerms
+                      ? 'bg-red-500/15 text-red-600 dark:text-red-400'
+                      : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
+                  }`}>
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                  <div className="text-xs leading-relaxed text-slate-700 dark:text-zinc-300 select-none">
+                    <label htmlFor="reg_agree_terms_cb" className="font-semibold cursor-pointer">
+                      {t('agreeToTermsPrefix')}{' '}
+                    </label>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1330,9 +1353,22 @@ export default function Register() {
                   <label htmlFor="reg_agree_terms_cb" className="block text-[11px] text-slate-400 dark:text-zinc-500 mt-0.5 font-normal cursor-pointer">
                     {language === 'bn'
                       ? 'নিবন্ধন সম্পন্ন ও রক্তদাতা প্রোফাইল চালু করতে এই বক্সে টিক দিয়ে সম্মতি জানান।'
-                      : 'Toggle this checkbox to confirm your agreement before creating your donor profile.'}
+                      : 'Toggle this switch to confirm your agreement before creating your donor profile.'}
                   </label>
+                  </div>
                 </div>
+
+                <label htmlFor="reg_agree_terms_cb" className="relative shrink-0 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    id="reg_agree_terms_cb"
+                    required
+                    checked={regAgreeTerms}
+                    onChange={(e) => setRegAgreeTerms(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-red-600 transition-colors duration-200 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all after:duration-200 peer-checked:after:translate-x-5" />
+                </label>
               </div>
             </div>
 
@@ -1934,46 +1970,78 @@ export default function Register() {
                       </div>
 
                       {/* Occupation in Profile Edit */}
-                      <div className="space-y-2 sm:col-span-2 xl:col-span-1 2xl:col-span-2">
-                        <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                          <GraduationCap className="w-3.5 h-3.5 text-indigo-500" />
-                          <span>{t('occupationLabel')}</span>
-                        </label>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                          {[
-                            { value: 'other', icon: '👤', label: t('occupationGeneral') },
-                            { value: 'student', icon: '🎓', label: t('occupationStudent') },
-                            { value: 'teacher', icon: '👨‍🏫', label: t('occupationTeacher') },
-                            { value: 'doctor', icon: '🩺', label: t('occupationDoctor') },
-                            { value: 'management', icon: '💼', label: t('occupationManagement') },
-                            { value: 'staff', icon: '👔', label: t('occupationStaff') },
-                          ].map((role) => {
-                            const isSelected = (editOccupation || 'other') === role.value;
-                            return (
+                      {(() => {
+                        const occupationOptions = [
+                          { value: 'other', icon: '👤', label: t('occupationGeneral') },
+                          { value: 'student', icon: '🎓', label: t('occupationStudent') },
+                          { value: 'teacher', icon: '👨‍🏫', label: t('occupationTeacher') },
+                          { value: 'doctor', icon: '🩺', label: t('occupationDoctor') },
+                          { value: 'management', icon: '💼', label: t('occupationManagement') },
+                          { value: 'staff', icon: '👔', label: t('occupationStaff') },
+                        ];
+                        const currentRole = occupationOptions.find((o) => o.value === (editOccupation || 'other')) || occupationOptions[0];
+                        return (
+                          <div className="space-y-1.5 sm:col-span-2 xl:col-span-1 2xl:col-span-2 relative z-30">
+                            <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                              <GraduationCap className="w-3.5 h-3.5 text-indigo-500" />
+                              <span>{t('occupationLabel')}</span>
+                            </label>
+                            <div className="relative">
                               <button
-                                key={role.value}
                                 type="button"
-                                onClick={() => {
-                                  isFormDirtyRef.current = true;
-                                  setEditOccupation(role.value);
-                                  if (role.value === 'other') {
-                                    setEditInstitute('');
-                                    setEditStudentId('');
-                                  }
-                                }}
-                                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition-all duration-200 cursor-pointer ${
-                                  isSelected
-                                    ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 text-indigo-700 dark:text-indigo-300 shadow-xs ring-1 ring-indigo-500/30'
-                                    : 'bg-white/60 dark:bg-zinc-900/60 border-slate-200 dark:border-zinc-800 text-slate-700 dark:text-zinc-300 hover:border-slate-300 dark:hover:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800/60'
-                                }`}
+                                onClick={() => setOccupationDropdownOpen((prev) => !prev)}
+                                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-950/50 text-sm text-left flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:text-white cursor-pointer font-medium shadow-xs transition-all"
                               >
-                                <span className="text-base leading-none shrink-0">{role.icon}</span>
-                                <span className="truncate">{role.label}</span>
+                                <span className="flex items-center gap-2 truncate">
+                                  <span className="text-base leading-none shrink-0">{currentRole.icon}</span>
+                                  <span className="truncate">{currentRole.label}</span>
+                                </span>
+                                <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${occupationDropdownOpen ? 'rotate-180' : ''}`} />
                               </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+
+                              {occupationDropdownOpen && (
+                                <>
+                                  <div
+                                    className="fixed inset-0 z-40"
+                                    onClick={() => setOccupationDropdownOpen(false)}
+                                  />
+                                  <div className="absolute left-0 right-0 mt-1.5 z-50 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl p-1.5 space-y-1 animate-fade-in">
+                                    {occupationOptions.map((role) => {
+                                      const selected = (editOccupation || 'other') === role.value;
+                                      return (
+                                        <button
+                                          key={role.value}
+                                          type="button"
+                                          onClick={() => {
+                                            isFormDirtyRef.current = true;
+                                            setEditOccupation(role.value);
+                                            if (role.value === 'other') {
+                                              setEditInstitute('');
+                                              setEditStudentId('');
+                                            }
+                                            setOccupationDropdownOpen(false);
+                                          }}
+                                          className={`w-full px-3 py-2.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                            selected
+                                              ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold'
+                                              : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                                          }`}
+                                        >
+                                          <span className="flex items-center gap-2.5">
+                                            <span className="text-base leading-none shrink-0">{role.icon}</span>
+                                            <span>{role.label}</span>
+                                          </span>
+                                          {selected && <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
 
                       {/* Institute & ID in Profile Edit */}
                       {editOccupation && editOccupation !== 'other' && (
