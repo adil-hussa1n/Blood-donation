@@ -107,7 +107,7 @@ interface AppContextType {
   showToast: (message: string, type?: 'success' | 'error' | 'warning') => void;
   checkIfBlocked: (phone: string) => Promise<{ data: boolean; error?: any }>;
   accountStatusAlert: 'suspended' | 'reactivated' | null;
-  dismissAccountStatusAlert: () => void;
+  dismissAccountStatusAlert: (redirectTo?: string) => void;
   hasUnreadSupportReply: boolean;
   clearUnreadSupportReply: () => void;
   notificationPermission: NotificationPermission;
@@ -1721,11 +1721,17 @@ export const AppProvider = ({ children }) => {
     setHasUnreadSupportReply(false);
   };
 
-  const dismissAccountStatusAlert = () => {
+  const dismissAccountStatusAlert = (redirectTo?: string) => {
     const wasSuspended = accountStatusAlert === 'suspended';
     setAccountStatusAlert(null);
     if (wasSuspended) {
-      window.location.reload();
+      setCurrentDonorState(null);
+      window.dispatchEvent(new Event('bb_donor_session_updated'));
+      if (redirectTo) {
+        window.location.href = redirectTo;
+      } else {
+        window.location.reload();
+      }
     }
   };
 

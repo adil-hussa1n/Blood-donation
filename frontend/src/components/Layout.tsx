@@ -656,17 +656,17 @@ export default function Layout({ children }: LayoutProps) {
 
               <div className="w-full flex flex-col sm:flex-row gap-2.5 pt-2">
                 {accountStatusAlert === 'suspended' && (
-                  <Link
-                    to="/support"
-                    onClick={dismissAccountStatusAlert}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs sm:text-sm transition-colors text-center"
+                  <button
+                    type="button"
+                    onClick={() => dismissAccountStatusAlert('/support')}
+                    className="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs sm:text-sm transition-colors text-center cursor-pointer"
                   >
                     {language === 'bn' ? 'সহায়তায় যোগাযোগ' : 'Contact Support'}
-                  </Link>
+                  </button>
                 )}
                 <button
                   type="button"
-                  onClick={dismissAccountStatusAlert}
+                  onClick={() => dismissAccountStatusAlert()}
                   className={`flex-1 py-2.5 px-4 rounded-xl text-white font-extrabold text-xs sm:text-sm shadow-md transition-all active:scale-[0.98] cursor-pointer ${
                     accountStatusAlert === 'suspended'
                       ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-red-500/20'
