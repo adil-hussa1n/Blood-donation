@@ -170,18 +170,21 @@ export default function Admin() {
     const text = (replyInputs[reqId] || '').trim();
     if (!text) return;
     setReplyingId(reqId);
-    const res = await dbService.replySupportRequest(reqId, text, currentAdmin?.name || 'Admin');
-    setReplyingId(null);
-    if (res.success) {
-      setReplyInputs((prev) => ({ ...prev, [reqId]: '' }));
-      setSupportRequests((prev) =>
-        prev.map((r) =>
-          r.id === reqId ? { ...r, admin_reply: text, replied_at: new Date().toISOString(), replied_by: currentAdmin?.name || 'Admin' } : r
-        )
-      );
-      showToast(language === 'bn' ? 'উত্তর পাঠানো হয়েছে!' : 'Reply sent to user!', 'success');
-    } else {
-      showToast(res.error?.message || 'Failed to send reply', 'error');
+    try {
+      const res = await dbService.replySupportRequest(reqId, text, 'Admin');
+      if (res.success) {
+        setReplyInputs((prev) => ({ ...prev, [reqId]: '' }));
+        setSupportRequests((prev) =>
+          prev.map((r) =>
+            r.id === reqId ? { ...r, admin_reply: text, replied_at: new Date().toISOString(), replied_by: 'Admin' } : r
+          )
+        );
+        showToast(language === 'bn' ? 'উত্তর পাঠানো হয়েছে!' : 'Reply sent to user!', 'success');
+      } else {
+        showToast(res.error?.message || 'Failed to send reply', 'error');
+      }
+    } finally {
+      setReplyingId(null);
     }
   };
   const [supportLoading, setSupportLoading] = useState(false);
