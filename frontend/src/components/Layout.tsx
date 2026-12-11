@@ -393,8 +393,13 @@ export default function Layout({ children }: LayoutProps) {
                     </Link>
                     <button
                       onClick={() => {
-                        logoutDonor();
-                        setMobileMenuOpen(false);
+                        const confirmMsg = language === 'bn'
+                          ? 'আপনি কি নিশ্চিত যে আপনি লগআউট করতে চান?'
+                          : 'Are you sure you want to log out?';
+                        if (window.confirm(confirmMsg)) {
+                          logoutDonor();
+                          setMobileMenuOpen(false);
+                        }
                       }}
                       title={t('signOutLabel') || 'Sign Out'}
                       aria-label="Log out donor"

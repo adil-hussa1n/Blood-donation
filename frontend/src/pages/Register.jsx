@@ -1970,54 +1970,93 @@ export default function Register() {
                         </div>
                       )}
 
-                      <div className="space-y-1.5 sm:col-span-2 xl:col-span-1 2xl:col-span-2 flex items-center gap-2.5 pt-2">
-                        <input
-                          type="checkbox"
-                          id="editAvailable"
-                          checked={editAvailable}
-                          onChange={(e) => {
-                            isFormDirtyRef.current = true;
-                            setEditAvailable(e.target.checked);
-                          }}
-                          className="w-5 h-5 rounded-md border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                        />
-                        <label htmlFor="editAvailable" className="cursor-pointer select-none">
-                          <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">
-                            {t('setAvailable')}
-                          </span>
-                          <span className="text-[11px] text-slate-400 dark:text-zinc-500 block">
-                            {t('toggleManualPresence')}
-                          </span>
-                        </label>
-                      </div>
+                      <label
+                        htmlFor="editAvailable"
+                        className={`sm:col-span-2 xl:col-span-1 2xl:col-span-2 flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer select-none ${
+                          editAvailable
+                            ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/50 shadow-xs'
+                            : 'bg-slate-50/70 dark:bg-zinc-900/50 border-slate-200/80 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            editAvailable
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                              : 'bg-slate-200/70 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400'
+                          }`}>
+                            <CheckCircle2 className="w-4.5 h-4.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="text-sm font-bold text-slate-800 dark:text-zinc-100 block leading-tight">
+                              {t('setAvailable')}
+                            </span>
+                            <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5 leading-snug">
+                              {t('toggleManualPresence')}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="relative shrink-0">
+                          <input
+                            type="checkbox"
+                            id="editAvailable"
+                            checked={editAvailable}
+                            onChange={(e) => {
+                              isFormDirtyRef.current = true;
+                              setEditAvailable(e.target.checked);
+                            }}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-slate-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors duration-200 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all after:duration-200 peer-checked:after:translate-x-5" />
+                        </div>
+                      </label>
 
                       {/* Google Profile Photo Visibility Toggle */}
                       {Boolean(foundDonor.avatar_url || foundDonor.google_id) && (
-                        <div className="space-y-1.5 sm:col-span-2 xl:col-span-1 2xl:col-span-2 flex items-start gap-2.5 pt-2 border-t border-slate-200/50 dark:border-zinc-800/50">
-                          <input
-                            type="checkbox"
-                            id="editHidePhoto"
-                            checked={editHidePhoto}
-                            onChange={(e) => {
-                              isFormDirtyRef.current = true;
-                              setEditHidePhoto(e.target.checked);
-                            }}
-                            className="w-5 h-5 mt-0.5 rounded-md border-slate-300 text-red-600 focus:ring-red-500 cursor-pointer"
-                          />
-                          <label htmlFor="editHidePhoto" className="cursor-pointer select-none flex-1">
-                            <span className="text-sm font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5">
+                        <label
+                          htmlFor="editHidePhoto"
+                          className={`sm:col-span-2 xl:col-span-1 2xl:col-span-2 flex items-center justify-between gap-3 p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer select-none ${
+                            editHidePhoto
+                              ? 'bg-amber-50/70 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800/50 shadow-xs'
+                              : 'bg-slate-50/70 dark:bg-zinc-900/50 border-slate-200/80 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                              editHidePhoto
+                                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                            }`}>
                               {editHidePhoto ? (
-                                <EyeOff className="w-4 h-4 text-amber-500 shrink-0" />
+                                <EyeOff className="w-4.5 h-4.5" />
                               ) : (
-                                <Eye className="w-4 h-4 text-emerald-500 shrink-0" />
+                                <Eye className="w-4.5 h-4.5" />
                               )}
-                              <span>{t('hideGooglePhoto')}</span>
-                            </span>
-                            <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5 leading-relaxed">
-                              {t('hideGooglePhotoDesc')}
-                            </span>
-                          </label>
-                        </div>
+                            </div>
+                            <div className="min-w-0">
+                              <span className="text-sm font-bold text-slate-800 dark:text-zinc-100 block leading-tight">
+                                {t('hideGooglePhoto')}
+                              </span>
+                              <span className="text-[11px] text-slate-500 dark:text-zinc-400 block mt-0.5 leading-snug">
+                                {t('hideGooglePhotoDesc')}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="relative shrink-0">
+                            <input
+                              type="checkbox"
+                              id="editHidePhoto"
+                              checked={editHidePhoto}
+                              onChange={(e) => {
+                                isFormDirtyRef.current = true;
+                                setEditHidePhoto(e.target.checked);
+                              }}
+                              className="sr-only peer"
+                            />
+                            <div className="w-11 h-6 bg-slate-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-amber-500 transition-colors duration-200 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all after:duration-200 peer-checked:after:translate-x-5" />
+                          </div>
+                        </label>
                       )}
                     </div>
 

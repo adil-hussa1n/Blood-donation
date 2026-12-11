@@ -83,10 +83,7 @@ export default function DonorCard({ donor, revealed, onReveal }: DonorCardProps)
             {/* Blood Group / Avatar Squircle */}
             {donor.avatar_url && !donor.hide_photo && !isDefaultLetterAvatar(donor.avatar_url) ? (
               <div className="relative shrink-0">
-                {sRole && (
-                  <div className={`absolute -inset-1 rounded-2.5xl bg-gradient-to-tr ${sRole.avatarRing} opacity-40 dark:opacity-55 blur-xs group-hover:opacity-70 transition-opacity duration-300`} />
-                )}
-                <div className={`relative ${sRole ? `p-[2px] rounded-2xl bg-gradient-to-tr ${sRole.avatarRing} shadow-md` : ''}`}>
+                <div className={`relative ${sRole ? `p-[2px] rounded-2xl bg-gradient-to-tr ${sRole.avatarRing} shadow-sm` : ''}`}>
                   <img 
                     src={donor.avatar_url} 
                     alt={donor.name}
@@ -109,10 +106,7 @@ export default function DonorCard({ donor, revealed, onReveal }: DonorCardProps)
               </div>
             ) : (
               <div className="relative shrink-0">
-                {sRole && (
-                  <div className={`absolute -inset-1 rounded-2.5xl bg-gradient-to-tr ${sRole.avatarRing} opacity-40 dark:opacity-55 blur-xs group-hover:opacity-70 transition-opacity duration-300`} />
-                )}
-                <div className={`relative ${sRole ? `p-[2px] rounded-2xl bg-gradient-to-tr ${sRole.avatarRing} shadow-md` : ''}`}>
+                <div className={`relative ${sRole ? `p-[2px] rounded-2xl bg-gradient-to-tr ${sRole.avatarRing} shadow-sm` : ''}`}>
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 via-rose-600 to-red-700 text-white font-black text-xl shadow-lg shadow-red-500/30 flex items-center justify-center shrink-0 tracking-wider border-2 border-red-400/30">
                     {donor.blood_group}
                   </div>

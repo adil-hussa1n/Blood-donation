@@ -169,6 +169,11 @@ export default function Home() {
 
   const [currentPage, setCurrentPage] = useState(1);
 
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage);
+    document.getElementById('donors-directory')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   // Reset page to 1 when filters are changed
   useEffect(() => {
     setCurrentPage(1);
@@ -924,7 +929,7 @@ export default function Home() {
                       <div className="flex justify-between items-center pt-6 mt-4 border-t border-slate-200/50 dark:border-zinc-800/50">
                         <button
                           type="button"
-                          onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                          onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
                           disabled={currentPage === 1}
                           className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 rounded-xl text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
@@ -936,7 +941,7 @@ export default function Home() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                          onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
                           disabled={currentPage === totalPages}
                           className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-zinc-900 hover:bg-slate-200 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-300 rounded-xl text-xs font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                         >
