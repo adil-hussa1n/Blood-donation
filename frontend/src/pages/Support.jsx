@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { HelpCircle, MessageSquare, AlertTriangle, CheckCircle2, User, Phone, Clipboard, Send, X, ChevronDown, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { dbService } from '../services/db';
@@ -507,7 +508,7 @@ export default function Support() {
       )}
 
       {/* Custom Delete Confirmation Modal */}
-      {deleteConfirmId && (
+      {deleteConfirmId && typeof document !== 'undefined' && createPortal(
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in"
           onClick={() => setDeleteConfirmId(null)}
@@ -549,7 +550,8 @@ export default function Support() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
