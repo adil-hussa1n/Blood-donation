@@ -171,7 +171,17 @@ export default function Home() {
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage);
-    document.getElementById('donors-directory')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        const el = document.getElementById('donors-directory');
+        if (el) {
+          const y = el.getBoundingClientRect().top + window.scrollY - 80;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 60);
+    });
   };
 
   // Reset page to 1 when filters are changed
