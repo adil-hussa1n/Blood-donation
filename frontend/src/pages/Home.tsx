@@ -487,8 +487,8 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Quick Blood Group Filter Pills */}
-          <div className="space-y-2 pt-1 border-t border-slate-200/40 dark:border-zinc-800/40">
+          {/* Quick Blood Group Filter Pills (Desktop only; mobile/tablet has its own above) */}
+          <div className="hidden md:block space-y-2 pt-1 border-t border-slate-200/40 dark:border-zinc-800/40">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider block">
                 {t('bloodGroup')}
