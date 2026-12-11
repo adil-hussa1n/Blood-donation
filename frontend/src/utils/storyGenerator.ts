@@ -160,11 +160,14 @@ export async function generateStoryImage(options: StoryOptions): Promise<Generat
   const featImg = await loadImage(bannerSrc);
   if (featImg) {
     ctx.save();
+    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.roundRect(bannerX, bannerY, bannerW, bannerH, 36);
+    ctx.fill();
     ctx.clip();
-    // Cover-fit the banner image cleanly
-    const scale = Math.max(bannerW / featImg.width, bannerH / featImg.height);
+    // Contain-fit with padding so banner edges are never cut off
+    const innerPad = 32;
+    const scale = Math.min((bannerW - innerPad * 2) / featImg.width, (bannerH - innerPad * 2) / featImg.height);
     const drawW = featImg.width * scale;
     const drawH = featImg.height * scale;
     const drawX = bannerX + (bannerW - drawW) / 2;
