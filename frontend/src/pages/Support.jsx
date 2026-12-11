@@ -28,10 +28,10 @@ export default function Support() {
     setTicketMessages((prev) => ({ ...prev, [ticketId]: res.data || [] }));
   };
 
-  const loadMyTickets = async (targetPhone, autoExpandFirst = false) => {
+  const loadMyTickets = async (targetPhone, autoExpandFirst = false, silent = false) => {
     const cleanPhone = (targetPhone || '').trim();
     if (!cleanPhone) return;
-    setTicketsLoading(true);
+    if (!silent) setTicketsLoading(true);
     const res = await dbService.getMySupportRequests(cleanPhone);
     const list = res.data || [];
     setMyTickets(list);
@@ -39,7 +39,7 @@ export default function Support() {
       setExpandedTicketId(list[0].id);
       loadTicketMessages(list[0].id);
     }
-    setTicketsLoading(false);
+    if (!silent) setTicketsLoading(false);
   };
 
   useEffect(() => {
@@ -81,7 +81,7 @@ export default function Support() {
     const targetPhone = currentDonor?.phone || phone;
     if (!targetPhone) return;
     const interval = setInterval(() => {
-      loadMyTickets(targetPhone, false);
+      loadMyTickets(targetPhone, false, true);
       if (expandedTicketId) {
         loadTicketMessages(expandedTicketId);
       }
