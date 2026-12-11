@@ -1846,7 +1846,7 @@ export const AppProvider = ({ children }) => {
     return () => {
       if (intervalId) clearInterval(intervalId);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [currentDonor?.phone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Automatically log out donor or admin immediately when their JWT session expires
   useEffect(() => {
