@@ -12,14 +12,14 @@ export async function getEmergencyRequests(req: Request, res: Response): Promise
     // 1. Auto-delete any emergency request older than 24 hours
     await pool.query(`
       DELETE FROM emergency_requests 
-      WHERE created_at <= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+      WHERE created_at IS NOT NULL AND created_at <= DATE_SUB(NOW(), INTERVAL 24 HOUR)
     `);
 
     // 2. Return active requests created within the last 24 hours
     const [rows]: any = await pool.query(
       `SELECT id, donor_id, blood_group, area, contact, note, status, created_at 
        FROM emergency_requests 
-       WHERE created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+       WHERE created_at IS NULL OR created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
        ORDER BY created_at DESC`
     );
     res.json({ data: rows, error: null });
