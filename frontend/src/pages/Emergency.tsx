@@ -704,7 +704,7 @@ export default function Emergency() {
 
           {/* Filter Panel (Side-by-side when form is open, full-width otherwise) */}
           {!loading && emergencyRequests.length > 0 && (
-            <div className={`${showCreateRequest ? 'lg:col-span-6' : 'w-full'} glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/60 dark:border-zinc-800/60 space-y-4 shadow-xs ${filterOpen ? 'block' : 'hidden'} md:block animate-fade-in`}>
+            <div className={`${showCreateRequest ? 'lg:col-span-6' : 'w-full'} relative z-30 glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/60 dark:border-zinc-800/60 space-y-4 shadow-xs ${filterOpen ? 'block' : 'hidden'} md:block animate-fade-in`}>
               {/* Header */}
               <div className="flex items-center justify-between gap-3 pb-2 border-b border-slate-200/40 dark:border-zinc-800/40">
                 <div className="flex items-center gap-2">
