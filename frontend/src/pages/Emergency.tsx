@@ -728,7 +728,7 @@ export default function Emergency() {
         <div className={showCreateRequest ? "grid grid-cols-1 lg:grid-cols-12 gap-5 items-start" : "space-y-4"}>
           {/* Create Urgent Request Form */}
           {showCreateRequest && (
-            <div className="lg:col-span-6 animate-scale-up">
+            <div className={`${!loading && emergencyRequests.length > 0 ? 'lg:col-span-6' : 'lg:col-span-8 lg:col-start-3 max-w-2xl mx-auto w-full'} animate-scale-up`}>
               <EmergencyForm 
                 onSuccess={(msg) => {
                   setSuccessMsg(msg);
