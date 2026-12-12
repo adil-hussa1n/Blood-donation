@@ -135,7 +135,7 @@ export default function EmergencyForm({ onSuccess, onError }: EmergencyFormProps
                   {t('loginRequiredToPost')}
                 </h3>
                 <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                  <Sparkles className="w-3 h-3" />
+                  <ShieldCheck className="w-3 h-3 shrink-0" />
                   {language === 'bn' ? 'যাচাইকরণ' : 'Verified Only'}
                 </span>
               </div>
@@ -184,8 +184,8 @@ export default function EmergencyForm({ onSuccess, onError }: EmergencyFormProps
             />
           </div>
           <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-2.5 text-center">
-            {language === 'bn' 
-              ? 'নতুন ও নিবন্ধিত উভয় ব্যবহারকারী এক ক্লিকেই এগিয়ে যেতে পারবেন।' 
+            {language === 'bn'
+              ? 'নতুন ও নিবন্ধিত উভয় ব্যবহারকারী এক ক্লিকেই এগিয়ে যেতে পারবেন।'
               : 'Both new and registered users can proceed in one click.'}
           </p>
         </div>
