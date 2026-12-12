@@ -2,6 +2,15 @@ import { Request, Response } from 'express';
 import crypto from 'crypto';
 import pool from '../config/db.js';
 
+const toUtcIso = (val: any) => {
+  if (!val) return val;
+  if (val instanceof Date) return val.toISOString();
+  if (typeof val === 'string' && !val.endsWith('Z') && !val.includes('+')) {
+    return `${val.replace(' ', 'T')}Z`;
+  }
+  return val;
+};
+
 export async function submitSupportRequest(req: Request, res: Response): Promise<void> {
   const { type, name, phone, issue_type, message } = req.body;
 
@@ -24,7 +33,14 @@ export async function getSupportRequests(req: Request, res: Response): Promise<v
     const [rows]: any = await pool.query(
       'SELECT id, type, name, phone, issue_type, message, admin_reply, replied_at, replied_by, created_at FROM support_requests ORDER BY created_at DESC'
     );
-    res.json({ data: rows, error: null });
+    res.json({
+      data: (rows || []).map((r: any) => ({
+        ...r,
+        created_at: toUtcIso(r.created_at),
+        replied_at: toUtcIso(r.replied_at),
+      })),
+      error: null,
+    });
   } catch (error: any) {
     res.status(500).json({ data: [], error: { message: error.message } });
   }
@@ -42,7 +58,14 @@ export async function getMySupportRequests(req: Request, res: Response): Promise
       'SELECT id, type, name, phone, issue_type, message, admin_reply, replied_at, replied_by, reply_seen_by_user, created_at FROM support_requests WHERE phone = ? ORDER BY created_at DESC',
       [phone]
     );
-    res.json({ data: rows, error: null });
+    res.json({
+      data: (rows || []).map((r: any) => ({
+        ...r,
+        created_at: toUtcIso(r.created_at),
+        replied_at: toUtcIso(r.replied_at),
+      })),
+      error: null,
+    });
   } catch (error: any) {
     res.status(500).json({ data: [], error: { message: error.message } });
   }
@@ -80,7 +103,13 @@ export async function getTicketMessages(req: Request, res: Response): Promise<vo
       'SELECT id, ticket_id, sender_role, sender_name, message, created_at FROM support_messages WHERE ticket_id = ? ORDER BY created_at ASC',
       [id]
     );
-    res.json({ data: rows, error: null });
+    res.json({
+      data: (rows || []).map((r: any) => ({
+        ...r,
+        created_at: toUtcIso(r.created_at),
+      })),
+      error: null,
+    });
   } catch (error: any) {
     res.status(500).json({ data: [], error: { message: error.message } });
   }
