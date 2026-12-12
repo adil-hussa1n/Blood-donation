@@ -517,12 +517,19 @@ export default function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
     setFormLoading(true);
-    // 0. Terms & Conditions and Privacy Policy agreement check
-    if (!regAgreeTerms) {
-      setErrorMsg(t('mustAgreeTermsError'));
+
+    const scrollToField = (fieldId, message) => {
+      setErrorMsg(message);
       setFormLoading(false);
-      return;
-    }
+      const el = document.getElementById(fieldId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const input = el.querySelector('input, select, textarea');
+        if (input && typeof input.focus === 'function') {
+          setTimeout(() => input.focus({ preventScroll: true }), 250);
+        }
+      }
+    };
 
     // 1. Bot check: Honeypot
     if (honeypot.trim() !== '') {
@@ -551,6 +558,17 @@ export default function Register() {
       }
     }
 
+    // Validate Full Name
+    if (!regName.trim()) {
+      scrollToField(
+        'reg-field-name',
+        language === 'bn'
+          ? 'আপনার পূর্ণ নাম দেওয়া আবশ্যক। অনুগ্রহ করে নাম লিখুন।'
+          : 'Full Name is required. Please enter your full name.'
+      );
+      return;
+    }
+
     // Sanitize phone number (strip leading +88 or 88 if entered/pasted)
     let phoneTrimmed = regPhone.trim();
     if (phoneTrimmed.startsWith('+88')) {
@@ -562,24 +580,34 @@ export default function Register() {
     // Validate phone number format strictly: 11 digits starting with 013, 014, 015, 016, 017, 018, 019
     const phoneRegex = /^01[3-9]\d{8}$/;
     if (!phoneRegex.test(phoneTrimmed)) {
-      setErrorMsg(language === 'bn' 
-        ? "অবৈধ ফোন নম্বর। +৮৮ এর পর ১১ ডিজিটের সঠিক নম্বর দিন (যেমন: 01711223344) যা 013-019 দিয়ে শুরু।"
-        : "Invalid phone number. Must be an 11-digit Bangladeshi mobile number starting with 013-019 (e.g. 01711223344).");
-      setFormLoading(false);
+      scrollToField(
+        'reg-field-phone',
+        language === 'bn'
+          ? "অবৈধ বা অনুপস্থিত ফোন নম্বর। +৮৮ এর পর ১১ ডিজিটের সঠিক নম্বর দিন (যেমন: 01711223344) যা 013-019 দিয়ে শুরু।"
+          : "Phone number is required and must be a valid 11-digit Bangladeshi mobile number starting with 013-019 (e.g. 01711223344)."
+      );
       return;
     }
 
     if (!regDob) {
-      setErrorMsg(language === 'bn' ? "জন্ম তারিখ দেওয়া আবশ্যক।" : "Date of birth is required.");
-      setFormLoading(false);
+      scrollToField(
+        'reg-field-dob',
+        language === 'bn'
+          ? "জন্ম তারিখ দেওয়া আবশ্যক। অনুগ্রহ করে আপনার জন্ম তারিখ নির্বাচন করুন।"
+          : "Date of birth is required. Please select your date of birth."
+      );
       return;
     }
 
     // Validate minimum age >= 18
     const birthDate = new Date(regDob);
     if (isNaN(birthDate.getTime())) {
-      setErrorMsg(language === 'bn' ? "সঠিক জন্ম তারিখ দিন।" : "Please provide a valid date of birth.");
-      setFormLoading(false);
+      scrollToField(
+        'reg-field-dob',
+        language === 'bn'
+          ? "সঠিক জন্ম তারিখ দিন।"
+          : "Please provide a valid date of birth."
+      );
       return;
     }
 
@@ -591,8 +619,16 @@ export default function Register() {
     }
 
     if (age < 18) {
-      setErrorMsg(t('age18RequiredError') || "You must be at least 18 years old to register as a blood donor.");
-      setFormLoading(false);
+      scrollToField(
+        'reg-field-dob',
+        t('age18RequiredError') || "You must be at least 18 years old to register as a blood donor."
+      );
+      return;
+    }
+
+    // Terms & Conditions and Privacy Policy agreement check
+    if (!regAgreeTerms) {
+      scrollToField('reg-field-terms', t('mustAgreeTermsError'));
       return;
     }
 
@@ -902,7 +938,8 @@ export default function Register() {
         {/* ============================================================== */}
         {googleProfile && !foundDonor && (
           <form 
-            onSubmit={handleRegister} 
+            onSubmit={handleRegister}
+            noValidate
             className="md:col-span-8 md:col-start-3 xl:col-span-8 xl:col-start-3 2xl:col-span-8 2xl:col-start-3 max-w-4xl mx-auto w-full glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 border border-slate-200/50 dark:border-zinc-800/50 space-y-5 sm:space-y-6 animate-scale-up"
           >
             {/* High-Visibility Profile Completion Warning Banner */}
@@ -916,9 +953,6 @@ export default function Register() {
                     <h4 className="font-black text-slate-900 dark:text-white text-sm sm:text-base tracking-tight">
                       {t('completeProfileBannerTitle')}
                     </h4>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500 text-white shadow-sm">
-                      {t('completeProfileStepNotice')}
-                    </span>
                   </div>
                   <p className="text-xs sm:text-xs text-slate-700 dark:text-zinc-300 font-medium leading-relaxed">
                     {t('completeProfileBannerDesc')}
@@ -988,7 +1022,7 @@ export default function Register() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               {/* Full Name */}
-              <div className="space-y-1.5 flex flex-col justify-start">
+              <div id="reg-field-name" className="space-y-1.5 flex flex-col justify-start">
                 <div className="flex items-center justify-between min-h-[22px]">
                   <label className="text-xs font-bold text-slate-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1">
                     <span>{t('fullName')}</span>
@@ -1006,14 +1040,14 @@ export default function Register() {
               </div>
 
               {/* Phone Number */}
-              <div className="space-y-1.5 flex flex-col justify-start">
+              <div id="reg-field-phone" className="space-y-1.5 flex flex-col justify-start">
                 <div className="flex items-center justify-between min-h-[22px]">
                   <label className="text-xs font-bold text-slate-700 dark:text-zinc-200 uppercase tracking-wider flex items-center gap-1">
                     <span>{t('phoneUnique')}</span>
                     <span className="text-red-500 font-black">*</span>
                   </label>
                   <span className="text-[10px] font-bold text-red-500 bg-red-50 dark:bg-red-950/40 px-2 py-0.5 rounded-md border border-red-200/50 dark:border-red-900/50">
-                    {language === 'bn' ? 'ইউনিক নম্বর আবশ্যক' : 'Unique phone required'}
+                    {language === 'bn' ? 'ফোন নম্বর আবশ্যক' : 'Phone number required'}
                   </span>
                 </div>
                 <div className="flex rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/40 focus-within:ring-2 focus-within:ring-red-500 focus-within:border-red-500 transition-all shadow-xs">
@@ -1189,7 +1223,7 @@ export default function Register() {
                     </button>
                   )}
                 </div>
-                <div className="relative">
+                <div id="reg-field-dob" className="relative">
                   <input
                     type="date"
                     value={regLastDonationDate}
@@ -1212,7 +1246,7 @@ export default function Register() {
                     {language === 'bn' ? 'বয়স ১৮+ বছর' : 'Must be 18+ years'}
                   </span>
                 </div>
-                <div className="relative">
+                <div id="reg-field-dob" className="relative">
                   <input
                     type="date"
                     required
@@ -1359,7 +1393,7 @@ export default function Register() {
                   </div>
                 </div>
 
-                <label htmlFor="reg_agree_terms_cb" className="relative shrink-0 cursor-pointer">
+                <label id="reg-field-terms" htmlFor="reg_agree_terms_cb" className="relative shrink-0 cursor-pointer">
                   <input
                     type="checkbox"
                     id="reg_agree_terms_cb"
