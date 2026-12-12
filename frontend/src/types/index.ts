@@ -31,6 +31,9 @@ export interface EmergencyRequest {
   passcode?: string;
   status: 'needed' | 'responded' | 'fulfilled';
   created_at: string;
+  donor_name?: string;
+  donor_avatar_url?: string;
+  donor_hide_photo?: boolean | number;
 }
 
 export interface DonationEvent {

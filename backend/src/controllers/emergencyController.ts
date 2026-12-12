@@ -24,7 +24,16 @@ export async function getEmergencyRequests(req: Request, res: Response): Promise
        WHERE er.created_at IS NULL OR er.created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
        ORDER BY er.created_at DESC`
     );
-    res.json({ data: rows, error: null });
+    const formatted = (rows || []).map((r: any) => ({
+      ...r,
+      created_at:
+        r.created_at instanceof Date
+          ? r.created_at.toISOString()
+          : typeof r.created_at === 'string' && !r.created_at.endsWith('Z') && !r.created_at.includes('+')
+            ? `${r.created_at.replace(' ', 'T')}Z`
+            : r.created_at,
+    }));
+    res.json({ data: formatted, error: null });
   } catch (error: any) {
     res.status(500).json({ data: [], error: { message: error.message } });
   }
