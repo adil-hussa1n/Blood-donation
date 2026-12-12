@@ -321,6 +321,7 @@ export default function Register() {
   const [editArea, setEditArea] = useState('');
   const [areaDropdownOpen, setAreaDropdownOpen] = useState(false);
   const [occupationDropdownOpen, setOccupationDropdownOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [editOccupation, setEditOccupation] = useState('other');
   const [editInstitute, setEditInstitute] = useState('');
   const [editStudentId, setEditStudentId] = useState('');
@@ -1533,17 +1534,7 @@ export default function Register() {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      initializedDonorIdRef.current = null;
-                      isFormDirtyRef.current = false;
-                      localStorage.removeItem('bb_donor_session');
-                      setCurrentDonor(null);
-                      setFoundDonor(null);
-                      setSearchPassword('');
-                      setDonorHistory([]);
-                      setSuccessMsg('');
-                      setErrorMsg('');
-                    }}
+                    onClick={() => setShowLogoutConfirm(true)}
                     className="p-2.5 rounded-xl bg-slate-100/80 hover:bg-rose-50 dark:bg-zinc-900/80 dark:hover:bg-rose-950/40 text-slate-400 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-all duration-200 cursor-pointer flex items-center gap-1 text-[11px] font-bold shrink-0 border border-slate-200/50 dark:border-zinc-800"
                     title={t('signOutLabel')}
                   >
@@ -2796,6 +2787,64 @@ export default function Register() {
               >
                 <Check className="w-4 h-4" />
                 <span>{language === 'bn' ? 'সম্মতি দিয়ে গ্রহণ করুন' : 'Accept & Agree'}</span>
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Custom Sign Out Confirmation Modal */}
+      {showLogoutConfirm && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-fade-in"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-2xl p-6 space-y-5 animate-scale-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-col items-center text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-red-500/10 dark:bg-red-500/15 border border-red-500/20 flex items-center justify-center text-red-600 dark:text-red-400">
+                <LogOut className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  {language === 'bn' ? 'লগআউট নিশ্চিত করুন' : 'Confirm Sign Out'}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 leading-relaxed">
+                  {language === 'bn'
+                    ? 'আপনি কি নিশ্চিত যে আপনি আপনার ডোনার অ্যাকাউন্ট থেকে লগআউট করতে চান?'
+                    : 'Are you sure you want to log out of your donor account?'}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+              >
+                {language === 'bn' ? 'বাতিল করুন' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLogoutConfirm(false);
+                  initializedDonorIdRef.current = null;
+                  isFormDirtyRef.current = false;
+                  localStorage.removeItem('bb_donor_session');
+                  setCurrentDonor(null);
+                  setFoundDonor(null);
+                  setSearchPassword('');
+                  setDonorHistory([]);
+                  setSuccessMsg('');
+                  setErrorMsg('');
+                }}
+                className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-red-500/20 transition-all active:scale-[0.98] cursor-pointer"
+              >
+                {language === 'bn' ? 'লগআউট' : 'Log Out'}
               </button>
             </div>
           </div>
