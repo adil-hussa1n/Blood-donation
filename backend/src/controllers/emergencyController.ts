@@ -71,6 +71,22 @@ export async function createEmergencyRequest(req: Request, res: Response): Promi
     }
 
     const loggedInDonor = donorRows[0];
+
+    // Enforce maximum 3 emergency requests per day (24 hours) per user
+    const [countRows]: any = await pool.query(
+      'SELECT COUNT(*) AS cnt FROM emergency_requests WHERE donor_id = ? AND created_at >= NOW() - INTERVAL 24 HOUR',
+      [loggedInDonor.id]
+    );
+    if (Number(countRows?.[0]?.cnt || 0) >= 3) {
+      res.status(429).json({
+        data: null,
+        error: {
+          message: 'Daily limit reached: You can post a maximum of 3 emergency blood requests per day (24 hours).',
+        },
+      });
+      return;
+    }
+
     const contact = String(requestData?.contact || loggedInDonor.phone || '').trim();
     const passcode = String(requestData?.passcode || 'verified_logged_in').trim();
 

@@ -1826,9 +1826,28 @@ export const AppProvider = ({ children }) => {
           localStorage.removeItem('bb_donor_session');
           if (intervalId) clearInterval(intervalId);
           setAccountStatusAlert('suspended');
+          return;
         } else if (blockRes.data === false && localStorage.getItem('bb_was_blocked_phone') === session.donor.phone) {
           localStorage.removeItem('bb_was_blocked_phone');
           setAccountStatusAlert('reactivated');
+        }
+
+        // Verify the donor account still exists in the database (handles account deletion from another device)
+        if (session?.donor?.id) {
+          const apiBase = (import.meta as any).env?.VITE_API_URL || '';
+          const donorRes = await fetch(`${apiBase}/api/donors/${encodeURIComponent(session.donor.id)}`);
+          if (donorRes.status === 404) {
+            localStorage.removeItem('bb_donor_session');
+            setCurrentDonorState(null);
+            window.dispatchEvent(new Event('bb_donor_session_updated'));
+            if (intervalId) clearInterval(intervalId);
+            showToast(
+              language === 'bn'
+                ? 'আপনার অ্যাকাউন্টটি মুছে ফেলা হয়েছে। আপনাকে লগআউট করা হয়েছে।'
+                : 'Your account has been deleted. You have been logged out.',
+              'error'
+            );
+          }
         }
       } catch (e) {
         // Silently ignore network errors to avoid noise
@@ -1837,14 +1856,24 @@ export const AppProvider = ({ children }) => {
 
     // Only start polling if there is an active donor session
     const hasDonorSession = !!localStorage.getItem('bb_donor_session');
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        checkBlock();
+      }
+    };
+
     if (hasDonorSession && !isDemoMode) {
-      // Run once immediately, then every 15 seconds
+      // Run once immediately, then every 15 seconds, and on tab focus
       checkBlock();
       intervalId = setInterval(checkBlock, 15000);
+      window.addEventListener('focus', checkBlock);
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
     }
 
     return () => {
       if (intervalId) clearInterval(intervalId);
+      window.removeEventListener('focus', checkBlock);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
   }, [currentDonor?.phone]); // eslint-disable-line react-hooks/exhaustive-deps
 
