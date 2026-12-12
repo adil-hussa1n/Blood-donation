@@ -802,7 +802,7 @@ export default function Home() {
                                             </div>
                                           </div>
                                         )}
-                                        <div className="flex flex-col gap-1 min-w-0">
+                                        <div className="flex flex-col gap-1 min-w-0 max-w-[165px] sm:max-w-none">
                                           <div className="flex items-center gap-1.5 flex-wrap">
                                             <span className="font-extrabold text-slate-900 dark:text-white leading-snug truncate">
                                               {normalizedDonor.name}
@@ -815,15 +815,15 @@ export default function Home() {
                                             {sRole && (
                                               <span
                                                 key={sRole.id}
-                                                className={`vip-badge-shimmer inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full font-black border shadow-xs tracking-wide shrink-0 ${sRole.color.bg} ${sRole.color.text} ${sRole.color.border}`}
+                                                className={`vip-badge-shimmer inline-flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full font-black border shadow-xs tracking-wide max-w-full min-w-0 ${sRole.color.bg} ${sRole.color.text} ${sRole.color.border}`}
                                                 title={sRole.name}
                                               >
                                                 <span className="relative flex h-1.5 w-1.5 shrink-0">
                                                   <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${sRole.dotColor}`} />
                                                   <span className={`relative inline-flex rounded-full h-1.5 w-1.5 ${sRole.dotColor}`} />
                                                 </span>
-                                                <span>{sRole.icon}</span>
-                                                <span>{sRole.label}</span>
+                                                <span className="shrink-0">{sRole.icon}</span>
+                                                <span className="truncate">{sRole.label}</span>
                                               </span>
                                             )}
                                             {normalizedDonor.occupation === 'student' && (
