@@ -96,6 +96,33 @@ export default function Emergency() {
     return diffMs / (1000 * 60 * 60);
   };
 
+  const formatPostedTime = (dateString: string | null | undefined) => {
+    if (!dateString) return t('justNow');
+    const created = new Date(dateString);
+    const diffMs = Math.max(0, Date.now() - created.getTime());
+    const diffMins = Math.floor(diffMs / (1000 * 60));
+    const hours = diffMs / (1000 * 60 * 60);
+
+    const exactTime = created.toLocaleTimeString(language === 'bn' ? 'bn-BD' : 'en-US', {
+      timeZone: 'Asia/Dhaka',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+
+    if (diffMins < 1) {
+      return `${t('justNow')} • ${exactTime}`;
+    }
+    if (diffMins < 60) {
+      const minsLabel = language === 'bn' ? `${diffMins} মি. আগে` : `${diffMins}m ago`;
+      return `${minsLabel} • ${exactTime}`;
+    }
+    if (hours < 24) {
+      return `${t('hoursAgo', { hours: Math.floor(hours) })} • ${exactTime}`;
+    }
+    return `${created.toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', { timeZone: 'Asia/Dhaka' })} • ${exactTime}`;
+  };
+
   const calculateRemainingHours = (dateString: string | null | undefined) => {
     if (!dateString) return 0;
     const createdTime = new Date(dateString).getTime();
@@ -354,9 +381,7 @@ export default function Emergency() {
               <div className="text-right shrink-0">
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-zinc-400 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-zinc-700/80">
                   <Clock className="w-3 h-3 text-amber-500" />
-                  {calculateHoursSince(statusRequest.created_at) < 1 
-                    ? (language === 'bn' ? 'এইমাত্র' : 'Just now')
-                    : `${Math.round(calculateHoursSince(statusRequest.created_at))}h ${language === 'bn' ? 'আগে' : 'ago'}`}
+                  {formatPostedTime(statusRequest.created_at)}
                 </span>
               </div>
             </div>
@@ -1075,12 +1100,7 @@ export default function Emergency() {
                               <td className="py-4 px-4 align-middle whitespace-nowrap">
                                 <div className="space-y-1">
                                   <div className="text-xs font-semibold text-slate-600 dark:text-zinc-400">
-                                    {hours < 1
-                                      ? t('justNow')
-                                      : hours < 24
-                                        ? t('hoursAgo', { hours: Math.floor(hours) })
-                                        : createdDate.toLocaleDateString()
-                                    }
+                                    {formatPostedTime(req.created_at)}
                                   </div>
                                   <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
                                     <Clock className="w-2.5 h-2.5" />
@@ -1204,12 +1224,7 @@ export default function Emergency() {
                                 <div className="text-[11px] text-slate-400 dark:text-zinc-500 font-medium flex items-center gap-1 mt-0.5">
                                   <Clock className="w-3 h-3 text-slate-400 shrink-0" />
                                   <span>
-                                    {hours < 1
-                                      ? t('justNow')
-                                      : hours < 24
-                                        ? t('hoursAgo', { hours: Math.floor(hours) })
-                                        : createdDate.toLocaleDateString()
-                                    }
+                                    {formatPostedTime(req.created_at)}
                                   </span>
                                 </div>
                               </div>
