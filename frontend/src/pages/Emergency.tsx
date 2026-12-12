@@ -25,6 +25,18 @@ export default function Emergency() {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [areaDropdownOpen, setAreaDropdownOpen] = useState(false);
+  const areaDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!areaDropdownOpen) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (areaDropdownRef.current && !areaDropdownRef.current.contains(e.target as Node)) {
+        setAreaDropdownOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [areaDropdownOpen]);
   const [feedBloodFilter, setFeedBloodFilter] = useState('');
   const [feedAreaFilter, setFeedAreaFilter] = useState(currentDonor?.area || '');
   const [showCreateRequest, setShowCreateRequest] = useState(false);
@@ -744,7 +756,7 @@ export default function Emergency() {
                       </span>
                     )}
                   </div>
-                  <div className="relative z-40">
+                  <div ref={areaDropdownRef} className="relative z-40">
                     <button
                       type="button"
                       onClick={() => setAreaDropdownOpen((prev) => !prev)}
