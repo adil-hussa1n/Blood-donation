@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Megaphone, MapPin, Phone, ClipboardList, ShieldCheck, Clock, CheckCircle2, UserCheck, Sparkles } from 'lucide-react';
+import { Megaphone, MapPin, Phone, ClipboardList, ShieldCheck, Clock, CheckCircle2, UserCheck, Sparkles, ChevronDown, Droplet } from 'lucide-react';
 import { useApp, AREAS, DISTRICT_AREAS, BLOOD_GROUPS, getAreaLabel } from '../context/AppContext';
 import GoogleAuthButton from './GoogleAuthButton';
 
@@ -15,6 +15,24 @@ export default function EmergencyForm({ onSuccess, onError }: EmergencyFormProps
 
   const [bloodGroup, setBloodGroup] = useState('O+');
   const [area, setArea] = useState(currentDonor?.area || 'Sylhet City Corporation');
+  const [isBloodGroupDropdownOpen, setIsBloodGroupDropdownOpen] = useState(false);
+  const [isAreaDropdownOpen, setIsAreaDropdownOpen] = useState(false);
+  const bloodGroupDropdownRef = useRef<HTMLDivElement>(null);
+  const areaDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isBloodGroupDropdownOpen && !isAreaDropdownOpen) return;
+    const handleOutside = (e: PointerEvent) => {
+      if (isBloodGroupDropdownOpen && bloodGroupDropdownRef.current && !bloodGroupDropdownRef.current.contains(e.target as Node)) {
+        setIsBloodGroupDropdownOpen(false);
+      }
+      if (isAreaDropdownOpen && areaDropdownRef.current && !areaDropdownRef.current.contains(e.target as Node)) {
+        setIsAreaDropdownOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [isBloodGroupDropdownOpen, isAreaDropdownOpen]);
   const [contact, setContact] = useState(currentDonor?.phone || '');
   const [note, setNote] = useState('');
   const [formLoading, setFormLoading] = useState(false);
@@ -238,15 +256,50 @@ export default function EmergencyForm({ onSuccess, onError }: EmergencyFormProps
         <label className="text-xs font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">
           {t('bloodGroup')}
         </label>
-        <select
-          value={bloodGroup}
-          onChange={(e) => setBloodGroup(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:text-white cursor-pointer"
-        >
-          {(BLOOD_GROUPS as string[]).map(g => (
-            <option key={g} value={g}>{g}</option>
-          ))}
-        </select>
+        <div className="relative" ref={bloodGroupDropdownRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setIsBloodGroupDropdownOpen((prev) => !prev);
+              setIsAreaDropdownOpen(false);
+            }}
+            className={`w-full pl-10 pr-9 py-2.5 rounded-xl border text-left text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
+              isBloodGroupDropdownOpen
+                ? 'border-red-500 ring-2 ring-red-500/20 bg-white dark:bg-zinc-950 text-slate-900 dark:text-white'
+                : 'border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 text-slate-800 dark:text-white hover:border-slate-300 dark:hover:border-zinc-700'
+            }`}
+          >
+            <span className="truncate font-semibold">{bloodGroup}</span>
+            <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isBloodGroupDropdownOpen ? 'rotate-180 text-red-500' : ''}`} />
+          </button>
+          <Droplet className="w-4 h-4 text-red-500 absolute left-3.5 top-3 pointer-events-none" />
+
+          {isBloodGroupDropdownOpen && (
+            <div className="absolute left-0 right-0 mt-1.5 z-50 max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl p-1.5 space-y-0.5 animate-fade-in">
+              {(BLOOD_GROUPS as string[]).map((g) => {
+                const isSelected = bloodGroup === g;
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => {
+                      setBloodGroup(g);
+                      setIsBloodGroupDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors flex items-center justify-between ${
+                      isSelected
+                        ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-semibold'
+                        : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800/70'
+                    }`}
+                  >
+                    <span>{g}</span>
+                    {isSelected && <CheckCircle2 className="w-4 h-4 text-red-500 shrink-0" />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Location / Area */}
@@ -262,27 +315,63 @@ export default function EmergencyForm({ onSuccess, onError }: EmergencyFormProps
             </span>
           )}
         </div>
-        <div className="relative">
-          <select
-            value={area}
-            onChange={(e) => setArea(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-red-500 dark:text-white cursor-pointer"
+        <div className="relative" ref={areaDropdownRef}>
+          <button
+            type="button"
+            onClick={() => {
+              setIsAreaDropdownOpen((prev) => !prev);
+              setIsBloodGroupDropdownOpen(false);
+            }}
+            className={`w-full pl-10 pr-9 py-2.5 rounded-xl border text-left text-sm font-medium transition-all flex items-center justify-between cursor-pointer ${
+              isAreaDropdownOpen
+                ? 'border-red-500 ring-2 ring-red-500/20 bg-white dark:bg-zinc-950 text-slate-900 dark:text-white'
+                : 'border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 text-slate-800 dark:text-white hover:border-slate-300 dark:hover:border-zinc-700'
+            }`}
           >
-            {DISTRICT_AREAS.map((district) => (
-              <optgroup
-                key={district.id}
-                label={`📍 ${language === 'bn' ? district.nameBn : district.name}`}
-                className={district.color.optGroupClass}
-              >
-                {district.upazilas.map((a) => (
-                  <option key={a} value={a} className="text-slate-800 dark:text-zinc-200 font-normal">
-                    {getAreaLabel(a, t)} {currentDonor?.area === a ? (language === 'bn' ? '⭐ (আপনার এলাকা)' : '⭐ (Your Area)') : ''}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+            <span className="truncate">
+              {getAreaLabel(area, t)} {currentDonor?.area === area ? (language === 'bn' ? '⭐ (আপনার এলাকা)' : '⭐ (Your Area)') : ''}
+            </span>
+            <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isAreaDropdownOpen ? 'rotate-180 text-red-500' : ''}`} />
+          </button>
+          <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+
+          {isAreaDropdownOpen && (
+            <div className="absolute left-0 right-0 mt-1.5 z-40 max-h-64 overflow-y-auto rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-xl p-1.5 space-y-1 animate-fade-in">
+              {DISTRICT_AREAS.map((district) => (
+                <div key={district.id} className="pt-1">
+                  <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 flex items-center gap-1.5">
+                    <span>📍</span>
+                    <span>{language === 'bn' ? district.nameBn : district.name}</span>
+                  </div>
+                  {district.upazilas.map((a) => {
+                    const isSelected = area === a;
+                    const isUserArea = currentDonor?.area === a;
+                    return (
+                      <button
+                        key={a}
+                        type="button"
+                        onClick={() => {
+                          setArea(a);
+                          setIsAreaDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-colors flex items-center justify-between ${
+                          isSelected
+                            ? 'bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 font-semibold'
+                            : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800/70'
+                        }`}
+                      >
+                        <span className="truncate">
+                          {getAreaLabel(a, t)}
+                          {isUserArea ? (language === 'bn' ? ' ⭐ (আপনার এলাকা)' : ' ⭐ (Your Area)') : ''}
+                        </span>
+                        {isSelected && <CheckCircle2 className="w-4 h-4 text-red-500 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
