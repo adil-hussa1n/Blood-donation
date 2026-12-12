@@ -77,9 +77,6 @@ export async function createEmergencyRequest(req: Request, res: Response): Promi
     const id = crypto.randomUUID();
     const status = 'needed';
 
-    // Delete any previous emergency request(s) by this donor before inserting the new one
-    await pool.query('DELETE FROM emergency_requests WHERE donor_id = ?', [loggedInDonor.id]);
-
     await pool.query(
       `INSERT INTO emergency_requests (id, donor_id, blood_group, area, contact, note, passcode, status) 
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
