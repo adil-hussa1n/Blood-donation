@@ -15,12 +15,14 @@ export async function getEmergencyRequests(req: Request, res: Response): Promise
       WHERE created_at IS NOT NULL AND created_at <= DATE_SUB(NOW(), INTERVAL 24 HOUR)
     `);
 
-    // 2. Return active requests created within the last 24 hours
+    // 2. Return active requests created within the last 24 hours (with requester avatar if not hidden)
     const [rows]: any = await pool.query(
-      `SELECT id, donor_id, blood_group, area, contact, note, status, created_at 
-       FROM emergency_requests 
-       WHERE created_at IS NULL OR created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
-       ORDER BY created_at DESC`
+      `SELECT er.id, er.donor_id, er.blood_group, er.area, er.contact, er.note, er.status, er.created_at,
+              d.name AS donor_name, d.avatar_url AS donor_avatar_url, d.hide_photo AS donor_hide_photo
+       FROM emergency_requests er
+       LEFT JOIN donors d ON er.donor_id = d.id
+       WHERE er.created_at IS NULL OR er.created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+       ORDER BY er.created_at DESC`
     );
     res.json({ data: rows, error: null });
   } catch (error: any) {
