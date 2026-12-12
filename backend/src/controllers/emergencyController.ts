@@ -17,7 +17,6 @@ export async function getEmergencyRequests(req: Request, res: Response): Promise
          OR note LIKE '%aaaa%'
          OR note LIKE '%asdf%'
          OR contact IN ('01711223344', '01811223344')
-         OR contact LIKE '01715%7'
     `);
 
     // 2. Return active requests created within the last 24 hours
@@ -29,7 +28,6 @@ export async function getEmergencyRequests(req: Request, res: Response): Promise
          AND note NOT LIKE '%aaaa%'
          AND note NOT LIKE '%asdf%'
          AND contact NOT IN ('01711223344', '01811223344')
-         AND contact NOT LIKE '01715%7'
        ORDER BY created_at DESC`
     );
     res.json({ data: rows, error: null });
