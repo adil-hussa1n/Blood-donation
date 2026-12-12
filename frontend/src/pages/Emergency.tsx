@@ -981,15 +981,6 @@ export default function Emergency() {
                                       </span>
                                     )}
                                   </span>
-                                  {req.donor_avatar_url && !req.donor_hide_photo && (
-                                    <img
-                                      src={req.donor_avatar_url}
-                                      alt={req.donor_name || 'Requester'}
-                                      title={req.donor_name || 'Requester'}
-                                      referrerPolicy="no-referrer"
-                                      className="w-9 h-9 rounded-full object-cover border border-slate-200 dark:border-zinc-700 shadow-xs shrink-0"
-                                    />
-                                  )}
                                   {isMine && (
                                     <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 whitespace-nowrap">
                                       {language === 'bn' ? 'আপনার' : 'You'}
@@ -1147,15 +1138,6 @@ export default function Emergency() {
                                   </span>
                                 )}
                               </span>
-                              {req.donor_avatar_url && !req.donor_hide_photo && (
-                                <img
-                                  src={req.donor_avatar_url}
-                                  alt={req.donor_name || 'Requester'}
-                                  title={req.donor_name || 'Requester'}
-                                  referrerPolicy="no-referrer"
-                                  className="w-10 h-10 rounded-full object-cover border border-slate-200 dark:border-zinc-700 shadow-xs shrink-0"
-                                />
-                              )}
 
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900 dark:text-white leading-snug">
