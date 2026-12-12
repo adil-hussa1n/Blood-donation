@@ -507,7 +507,7 @@ export default function Layout({ children }: LayoutProps) {
                   }`}
                 >
                   <Share2 className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{language === 'bn' ? 'শেয়ার করুন' : 'Share Story'}</span>
+                  <span className="truncate">{language === 'bn' ? 'শেয়ার করুন' : 'Share'}</span>
                 </button>
               </div>
             </div>
